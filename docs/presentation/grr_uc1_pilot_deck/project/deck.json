@@ -16,21 +16,21 @@
   "order": [
     "cover",
     "card",
-    "uc1-who-pays",
     "uc1-coverage",
     "uc1-goal",
+    "uc1-who-pays",
     "uc1-next-person",
     "uc1-beside-data",
+    "tier",
     "uc1-allocation",
     "uc1-levers",
     "pilot-options",
     "pilot-card",
-    "tier",
     "next"
   ],
   "sections": {
     "s1": {
-      "description": "The collector card: the persona and what the customer said, side by side",
+      "description": "The collector card, UC1 coverage today, and the choice: what UC1 is mainly for",
       "start": "cover"
     },
     "s2": {
@@ -38,11 +38,15 @@
       "start": "uc1-who-pays"
     },
     "s3": {
-      "description": "The choice, goal B (UC1 as context) and the persona and UC1 together through the allocation",
-      "start": "uc1-goal"
+      "description": "Goal B: UC1 as context for whoever works the account next",
+      "start": "uc1-next-person"
     },
     "s4": {
-      "description": "Pilot selection: the options, the card test, the tier and what we need by 11 December",
+      "description": "Putting it together: the tier, the allocation steps and the in-house levers",
+      "start": "tier"
+    },
+    "s5": {
+      "description": "Pilot selection: the options, the card test and what we need by 11 December",
       "start": "pilot-options"
     }
   },
