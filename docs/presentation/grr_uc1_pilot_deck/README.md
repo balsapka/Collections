@@ -6,7 +6,7 @@ Source of the artifact deck https://claude.ai/artifact/DY5FLA436G3EqPKUXFmVLE (1
 - `grr_uc1_pilot_deck.pdf`: printed copy (no notes). `grr_uc1_pilot_deck.pptx`: editable copy with notes; needs Plus Jakarta Sans on the machine that opens it.
 - Content sources: the collector card doc https://claude.ai/artifact/G7azKojwrzePgVCELYbue8 and `docs/context/results/uc1_latest_findings_brief.md` (UC1 figures on the August refresh; not the workshop doc's older figures). Headless Chrome may hang on the screenshot: add `--disable-gpu --user-data-dir=<scratch>/prof`. If later slides come out grey (the 21,600 px screenshot is too tall), take two 1920×6480 screenshots of copies of `page.html` that hide slides 7–12 / 1–6 (`body>section:nth-of-type(n+7){display:none !important}`, then `(-n+6)`), with `--run-all-compositor-stages-before-draw`, and wait for Chrome to exit.
 
-Rebuild the PDF and pptx after editing a slide (headless Chrome):
+Rebuild everything with `DECK_SCRATCH=<scratch dir> tools/build_all.sh` (screenshots, PDF, pptx); one slide with `tools/shot.sh <id>`. Manual steps (headless Chrome):
 
 ```bash
 cd <scratch dir> && python <deck>/tools/build_page.py <deck> <deck>/tools/extract.js
