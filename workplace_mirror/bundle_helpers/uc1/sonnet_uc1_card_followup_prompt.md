@@ -79,6 +79,25 @@ an amount or gap) **and** a reliability of at least 0.5. The same range with a l
 noise". Otherwise "little spread", or "set by rule" (70% or more on one value). These cut-offs are our judgement,
 so show the numbers. Who chose a plan: the share proposed by a collector, from part s1.
 
+Part c0: DPD bucket of the account in the month of each call (do this first)
+Why: the gates job called a read call "before 61-180" when the customer was not in the persona base at the call's
+month end. That misses accounts that touch 61+ inside the month, and it covers only the calls UC1 read. Our rule:
+the DPD bucket is monthly; if an account reaches 61+ at any time in a month, that month is 61-180.
+Source: the full DPD histories, loaded through the catalog: `crx_cc_full_history` (account_id, billing_date,
+dlq_bucket = payment cycles due from `BS_PMT_CYCLE_DUE`, one row per billing date) and `crx_rl_full_history`
+(account_id, month_end_date, dpd_bucket 0 = current, 1 = 1-30, ..., 7 = 180+). Print the value counts of
+`dlq_bucket` and the mapping you use to DPD bands (state it; do not guess silently). Join calls to accounts by CIF
+(the spine / account tables of the model give account_id → cif_id).
+For every Genesys call of a CIF that has an account in the model's spine (March-July), and separately for the
+UC1-read calls, take the worst bucket over the customer's accounts of that product in the call's month, and classify:
+- inside: 61-180 in the call's month;
+- before: under 61 in the call's month, 61-180 in a later month (also the months to entry: 1, 2, 3, 4-6, 7+);
+- after: 180+ in the call's month; never: not 61-180 in March-December.
+Report the shares per product for (i) all calls, (ii) UC1-read calls, (iii) read calls by queue (FRESHFLOW, cards,
+loans, PREDUE, other). Tie out: how many read calls are "inside" by this rule against the 1,013 / 936 month-end count.
+One line per product: is "most read calls came before 61-180" true by the monthly rule, and is it a property of the
+calls or of which calls UC1 read?
+
 Part g2b: handover inside 61-180
 Anchor = a read call where the customer has an account in 61-180 on the call date. Use the most precise source you
 find (a DPD or bucket field in `dcore_prm_allocation_state`, snapshots every 4 days; else in the base at the month
@@ -153,7 +172,7 @@ Rules
   them on the date (use on-or-before, or `last_day` first). The Spark session is GMT; name the timestamp you use.
 - Aggregates only in results files and summaries: no ids, e-mails or names; no transcript, remark or note text;
   cells under 10 shown as "<10". Code, result and queue names are vocabulary and may appear.
-- A part that fails records its error and the rest still runs. Parts, in this order: `s1,h1,g1b,g2b,e6b,a1,e4b`.
+- A part that fails records its error and the rest still runs. Parts, in this order: `c0,s1,h1,g1b,g2b,e6b,a1,e4b`.
 - New tracked folder `tmp_validation/uc1_card_followup/`; commit only that folder.
 
 Deliverables
@@ -174,6 +193,7 @@ Deliverables
    - c. s1: code profile table, plan date and actor fill, `WAIVER_RULE` and what it keeps.
    - d. h1: agreement and coverage.
    - e. g1b: lever x reading per product, with quantiles and reliability, and collectors at 10 / 20 / 30.
+   - c0. call-month DPD bucket: inside / before / after / never, all calls vs read calls vs queue, tie-out.
    - f. g2b: allocated collector, next handler, already in the remarks, per product.
    - g. e6b: one table per signal for each anchor set, with the reading.
    - h. a1 + e4b: age by source, the full matrices with shares, and what is still missing.
