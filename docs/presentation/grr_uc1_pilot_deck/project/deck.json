@@ -15,28 +15,33 @@
   "cover": "cover",
   "order": [
     "cover",
-    "p2-explode",
-    "p2-top",
     "card",
+    "uc1-who-pays",
     "uc1-coverage",
-    "uc1-results",
-    "uc1-options",
+    "uc1-goal",
+    "uc1-next-person",
+    "uc1-beside-data",
+    "uc1-allocation",
+    "uc1-levers",
     "pilot-options",
     "pilot-card",
     "tier",
-    "uc1-tier",
     "next"
   ],
   "sections": {
     "s1": {
-      "description": "From states to personas, and the collector card we hand over",
+      "description": "The collector card: the persona and what the customer said, side by side",
       "start": "cover"
     },
     "s2": {
-      "description": "UC1: coverage, early results and how it joins the persona",
-      "start": "uc1-coverage"
+      "description": "Goal A, who will pay: the persona does the work, UC1 adds at the margin",
+      "start": "uc1-who-pays"
     },
     "s3": {
+      "description": "The choice, goal B (UC1 as context) and the persona and UC1 together through the allocation",
+      "start": "uc1-goal"
+    },
+    "s4": {
       "description": "Pilot selection: the options, the card test, the tier and what we need by 11 December",
       "start": "pilot-options"
     }

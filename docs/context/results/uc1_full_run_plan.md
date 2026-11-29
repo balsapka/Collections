@@ -28,12 +28,14 @@ Quick coverage result and the interim approach: logic doc §17; the prompt's int
 ## 1. Coverage and selection
 
 - Account-months with a conversation / an extracted one in the 90 days before each month end, by model_id, DPD
-  band, A1 state, A3 level (sample: cards 10–13%, loans 12–19% with a conversation; 3% / 5–8% extracted).
+  band, A1 state, A3 level (sample figures, from the early run: cards 10–13%, loans 12–19% with a conversation; 3% / 5–8% extracted; current figures: coverage table in `uc1_latest_findings_brief.md`).
 - Is the stored set still selected? Sample: DCORE promise events with a stored call paid 15% vs 41% without
   (cards). If the gap stays on the full run, results must be read within comparable groups (or weighted).
 - 180+: coverage at all; A1 is ~85% Unknown there, so a fill would matter most there.
 
 ## 2. Decisions and their tests
+
+Axis numbers here are the old ones (A1 = ability). Since 2026-11-24, A1 = deterioration and A4 = ability.
 
 Bar for any fill or flag (set 2026-11-19, logic doc §14): **≥ 5 pp paid difference or ≥ +0.02 AUC inside the
 target state, in both products, n ≥ 100 per cell**. Outcomes: pay30 / pay45 (due and any) after the call; paid_due
@@ -97,5 +99,8 @@ whether it holds, changes or fails.
 - `sonnet_uc1_uc2_validation_prompt.md` (`3b53168^`): stated levels vs UC2 states and payment.
 - `sonnet_uc1_signals_prompt.md` (`d553c62^`): Parts A–F plus the follow-up (CIF matching, promise source split,
   A3 what-if = D1).
-- Merge them into one full-run prompt: all four model_ids, the new schema's column names, high-confidence-only
-  versions of every table, and the selection check of §1.
+- Merge them into one full-run prompt: all four model_ids, the new schema's column names, and the selection check of §1.
+- No table is filtered or judged on UC1's confidence (user, 2026-11-28: it is UC1's own method and most stated values
+  are LOW).
+- Card work (2026-11-28): `workplace_mirror/bundle_helpers/uc1/sonnet_uc1_card_gates_prompt.md` and
+  `sonnet_uc1_card_eda_prompt.md` rerun unchanged on each UC1 refresh.

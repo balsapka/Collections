@@ -1,6 +1,6 @@
 # GRR deck: UC1 integration and pilot selection (27 Nov 2026)
 
-Source of the artifact deck https://claude.ai/artifact/DY5FLA436G3EqPKUXFmVLE (12 slides). It continues from Part 2 of `../grr_persona_deck/` (slides 2–3 reuse its slides 14–15; slide 2's UC1 tile now reads "beside the persona").
+Source of the artifact deck https://claude.ai/artifact/DY5FLA436G3EqPKUXFmVLE (13 slides, v36 2026-11-29: card; goal A who pays; coverage; the choice; goal B context; persona and UC1 through the allocation; in-house levers; pilot). Decisions and reviews in `review/` (`E_storyboard.md`); slides 6, 7, 8, 9 and 11 are updated when UC1 card results come back (v36: follow-up results on 6, 7, 9, source `workplace_mirror/bundle_helpers/uc1/uc1_card_followup_summary.md`). Take three screenshots of up to 5 slides each.
 
 - `project/deck.json`, `project/deck.css`, `project/slides/*.html`: the slides (speaker notes in `<aside>`).
 - `grr_uc1_pilot_deck.pdf`: printed copy (no notes). `grr_uc1_pilot_deck.pptx`: editable copy with notes; needs Plus Jakarta Sans on the machine that opens it.
