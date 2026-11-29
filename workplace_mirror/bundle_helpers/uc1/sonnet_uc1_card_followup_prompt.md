@@ -1,4 +1,4 @@
-# UAT Sonnet prompt: UC1 collector card, follow-up to the gates and EDA runs (plans, handler map, collector spread, handover inside 61-180, reading age)
+# UAT Sonnet prompt: UC1 collector card, follow-up to the gates and EDA runs (call-month DPD, plans, handler map, collector spread, handover inside 61-180, reading age, levers in use, deck checks)
 
 Paste everything below the line into the UAT Sonnet session. Run cc_60_180 first, then rl_60_180. 180+ is not run.
 
@@ -17,6 +17,10 @@ gaps that decide whether UC1 earns its rows on the collector card. This job clos
 - Collector reaction (E6) again, with the handler map and plans.
 - Reading age: 84% of card-view customers have a value but no call date. Find the date of the evidence.
 - Said against data (E4) recounted with the full matrix below.
+- Call-month DPD (c0): were the read calls really made before the account reached 61-180, by the monthly rule?
+- Levers in use (l1): which levers in-house accounts get today, by persona segment and by whether the customer's
+  words match or differ from the persona's data. GRR has not shared its in-house lever rules; this shows today's use.
+- Deck checks (r1): rerun on the latest export the said-against-data and dispute numbers the GRR deck shows.
 Exploration only: no change to the pipeline, the persona, another catalog file or the registry. The job must rerun
 unchanged when UC1 has read more calls (derive every date range from the data).
 
@@ -151,6 +155,28 @@ Part e4b: said against data, full matrix (card view; uses the a1 ages)
   pay / did not offer to pay). Shares use only customers with one stated intent level.
 - Both fields by product and age band. Mark the cells that reach 100 customers.
 
+Part l1: levers in use today on in-house accounts, by persona and by what the customer says against the data
+Accounts: 61-180 accounts in the in-house tier at each month end March-August (tier from the persona master output;
+if it has no tier field, an in-house placement in `dcore_prm_allocation_state`; say which and print the counts).
+Levers in the 90 days after the month end, from DCORE: promise (size as % of outstanding, dated on a salary day or
+not), plan / settlement (by `settlement_type` code from part s1; a meaning only from `SETTLEMENT_LEVELS`), reschedule
+or restructure (loans: `has_restructured_loan_flag`; else a DCORE code if one exists, name it), waiver or discount,
+none of these. Split by:
+- persona segment (deterioration family x reachability x credible-or-able, the tier segments);
+- for customers with a UC1 reading: reason against income (match / differ / bank sees no income), stated ability
+  against Ability (the e4b cells), stated intent against Credibility (the EDA cells);
+- customers with no UC1 reading.
+Per lever: share of accounts and money collected per account in the 90 days, net of discounts and waivers; mark cells
+of 100. One line per product: where the levers concentrate, and whether the match / differ split shows a different
+lever mix. Association only.
+
+Part r1: deck checks on the latest export (print old against new; "moved" where it changed)
+- Card customers with one stated ability level whose Ability is Unknown (EDA: 817 of 1,924).
+- Customers who say they lost their job: income stopped or dropped / continues / bank sees no income (was 185 of 395
+  cards, 97 of 195 loans, older extract); the same for "still working" (was 154 of 339, 54 of 134).
+- Disputes: customers with a stated dispute (EDA: 870 of 4,161 cards, 144 of 728 loans), by type; share with no
+  DCORE dispute code and share with no Credibility dispute flag at the next month end (was 98.8% / 99.9% cards).
+
 Tie-outs (print first; a mismatch goes to the top of the summary; never adjust numbers to match)
 Month end 2026-07-31, 61-180, cards / loans, valid while UC1's read calls end 2026-07-16 (after a UC1 refresh, print
 the new values and mark them "moved"):
@@ -172,7 +198,7 @@ Rules
   them on the date (use on-or-before, or `last_day` first). The Spark session is GMT; name the timestamp you use.
 - Aggregates only in results files and summaries: no ids, e-mails or names; no transcript, remark or note text;
   cells under 10 shown as "<10". Code, result and queue names are vocabulary and may appear.
-- A part that fails records its error and the rest still runs. Parts, in this order: `c0,s1,h1,g1b,g2b,e6b,a1,e4b`.
+- A part that fails records its error and the rest still runs. Parts, in this order: `c0,s1,h1,g1b,g2b,e6b,a1,e4b,l1,r1`.
 - New tracked folder `tmp_validation/uc1_card_followup/`; commit only that folder.
 
 Deliverables
@@ -197,3 +223,5 @@ Deliverables
    - f. g2b: allocated collector, next handler, already in the remarks, per product.
    - g. e6b: one table per signal for each anchor set, with the reading.
    - h. a1 + e4b: age by source, the full matrices with shares, and what is still missing.
+   - i. l1: lever mix per segment and per match / differ cell, money per lever, one line per product.
+   - j. r1: old against new for each deck number.
