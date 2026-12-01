@@ -36,6 +36,8 @@ data to the shared folders, so take every UC1 number from the current tables; re
   script and show it in sheet 1):**
   - `payment_capacity`: full, partial = positive; none, not-detected = not positive.
   - `payment_intent`: payback_full, partial, with_delay = positive; no_payment, not-detected = not positive.
+  - `delinquency_reason`: has_employment = positive; lost_employment, reduced_employment,
+    increased_obligations, not-detected = not positive.
   - Other signals: detected vs not-detected (no positive / negative meaning).
   - Tied values (`a|b`): positive only if every tied level is positive.
 
@@ -76,7 +78,8 @@ data to the shared folders, so take every UC1 number from the current tables; re
    - UC2 level: full 4 states · G3 segment · each single axis.
    - UC1 level: (a1) all signals, label = the detected signals with their values (not-detected left out of
      the label) · (a2) the three key signals with all their values, detected only · (b) the positive class of
-     capacity and intent · (b+r) view b plus `delinquency_reason`.
+     capacity, intent and reason · (b+r) view b with `delinquency_reason` at its full values instead of
+     positive / not.
    - Build one long table on a helper sheet (`uc2_level`, `uc1_level`, `uc2_group`, `uc1_group`, count,
      share of all accounts, share within the UC2 group) covering every UC2 level × UC1 level pair. On the
      view sheet, two dropdowns (data validation) pick the levels and `FILTER` / `SORT` formulas show the
