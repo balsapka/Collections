@@ -174,10 +174,14 @@ def _dcore_days(events: DataFrame) -> DataFrame:
         code.isin(*CALL_CODES) & ~name.isin(*IGNORED) & ~name.startswith(IGNORED_PREFIX)
     )
     outbound = call & code.isin(*OUTBOUND_CODES)
-    contact = call & (
-        code.isin(*INBOUND_CODES)
-        | (outbound & (category == SUCCESS_CATEGORY))
-        | name.isin(*RIGHT_PARTY_CONTACT)
+    contact = (
+        call
+        & ~name.isin(*FAILED_CALL)
+        & (
+            code.isin(*INBOUND_CODES)
+            | (outbound & (category == SUCCESS_CATEGORY))
+            | name.isin(*RIGHT_PARTY_CONTACT)
+        )
     )
     return events.groupBy("account_id", "day").agg(
         F.max(outbound.cast("int")).alias("_attempt"),
@@ -221,7 +225,8 @@ def build_dcore_signals(  # pylint: disable=too-many-locals
     A call day is a day with an outbound call; it failed when every outbound call that
     day failed (``_dcore_codes.FAILED_CALL``) and no contact was confirmed. A contact
     is an inbound call, an outbound call in category SUC, or a right-party result
-    (off-list codes: D-A2-17).
+    (off-list codes: D-A2-17); a failed-call result is never a contact, whatever its
+    category.
 
     non_reachable  the last ``gone_dark_days`` call days all failed, the oldest in W,
                    and no contact since (D-A2-7, D-A2-20)

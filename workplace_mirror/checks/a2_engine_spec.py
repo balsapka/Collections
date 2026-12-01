@@ -87,6 +87,7 @@ CASES = {
     "R6": ("L4", "non_reachable", None),  # admin entries are ignored
     "R7": ("L4", "reachable", None),  # outbound SUC in W
     "R8": ("L4", "unknown", None),  # only 2 failed days, contact before W
+    "R9": ("L4", "non_reachable", None),  # failed calls tagged SUC stay failed
     "S1": ("L4", "non_reachable", None),  # 6 failed days, contact before
     "S2": ("L4", "non_reachable", None),  # 5 failed days after a contact
     "S3": ("L4", "non_reachable", None),  # 5 failed days, no contact ever
@@ -175,6 +176,8 @@ DCORE = [
     ("R7", ts(2026, 6, 10), "OC", "SUC", "OTHER"),
     *[("R8", ts(2026, 7, d), "OC", "UNS", RING) for d in (5, 10)],
     ("R8", ts(2026, 3, 1), "IC", "INT", "OTHER"),
+    *[("R9", ts(2026, 7, d), "OC", "SUC", "RINGING NO RESPONSE") for d in (5, 10, 15)],
+    ("R9", ts(2026, 6, 1), "OC", "SUC", "PROMISE TO PAY"),
     *[("S1", ts(2026, m, 10), "OC", "UNS", RING) for m in (2, 3, 4, 5, 6, 7)],
     ("S1", ts(2026, 1, 5), "OC", "SUC", "OTHER"),
     *[("S2", ts(2026, m, 10), "OC", "UNS", RING) for m in (3, 4, 5, 6, 7)],
@@ -308,7 +311,9 @@ def main() -> int:
         )
     reach_180 = {
         r["account_id"][1:]: r["reachability_state"]
-        for r in build_dcore_signals(obs_base, followup, agreements, MODEL_180).collect()
+        for r in build_dcore_signals(
+            obs_base, followup, agreements, MODEL_180
+        ).collect()
     }
     for case, state in REACH_180.items():
         ok = reach_180[case] == state
