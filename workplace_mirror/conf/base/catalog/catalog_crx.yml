@@ -470,11 +470,13 @@ crx_rl_a3_payments:
 # ── UC1 stated block (stated ability A5, stated intent A6, dispute / request flags) ──
 # UC1's outputs, read as they are (read only; written by the UC1 team, never by us). No
 # model_id in the path: one store for all model_ids. The pipeline reads the customer table
-# and the call metadata. The customer table comes from the UC1 team's own archive (latest
-# run folder, LatestFolderDataset: it cannot write); the shared copy is not kept current.
+# and the call metadata. The customer table comes from the UC1 team's own archive (one
+# snapshot_date= folder per month end; SnapshotFolderDataset cannot write): the folder at the
+# persona end date, else the latest before it. The shared copy is not kept current.
 crx_uc1_customer_signal_export:
-  type: enbd_collections.datasets.latest_folder_dataset.LatestFolderDataset
+  type: enbd_collections.datasets.snapshot_folder_dataset.SnapshotFolderDataset
   filepath: "hdfs://cdpprod/ai_data/sandpit_aacoe/ai_adv/risk_collections/risk_collections/dev/UC1/file_store/current/outputs/timelines/archive/customer_signal_export"
+  snapshot: "${globals:crx_persona.persona_end_date}"
 
 crx_uc1_metadata:
   type: spark.SparkDataset
