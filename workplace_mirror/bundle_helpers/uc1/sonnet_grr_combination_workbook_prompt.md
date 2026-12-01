@@ -7,10 +7,12 @@ Paste everything below the line into the workplace UAT Sonnet.
 ## This round (GRR liked v2; apply only these changes, everything else stays)
 
 1. Sheet names: `Persona counts` → `UC2`, `UC1 counts` → `UC1`.
+**Wait for bundle 34 (A2 fix) to be applied and the persona e2e rerun before building this round.**
+
 2. Deceased: Reachability is empty (not `Not applicable`); Deceased appears under Location only, in every sheet.
-3. UC1 tied values (`a|b`, shown as `Lost employment / Has employment`) become one value per signal: `Mixed`.
-   Every UC1 signal then has its own levels + `Mixed` + `Not detected` + `No UC1 record`, in Values, UC1 and
-   every data sheet. In `Positive or not`, `Mixed` is `Positive` only if every tied level is positive.
+3. UC1 tied values stay as UC1 gives them (`estimated_value` = `a|b`, shown `Lost employment / Has employment`):
+   it is UC1's own estimate (two levels scored equal). In `Positive or not` a tie is `Positive` only if every tied
+   level is positive.
 4. Overview cells at the top of `All combinations`, `Key signals`, `Positive or not` and `Accounts`, next to
    `Accounts shown`: `Combinations shown` (visible rows; on Accounts: distinct visible combinations),
    `Segments shown`, `UC2 combinations shown`, `UC1 combinations shown` (UC1 = that sheet's UC1 columns). All
@@ -35,7 +37,7 @@ open each sheet and cut anything that is not a header, a value, a count or a sha
 - **Plain labels, no code names:** Credibility `Low / Moderate / High` (not `payment_credibility_low`);
   Ability `Low / Moderate / High / Unknown`; Deterioration in words (`Straight roller, seasoned`, `Early payment
   default`, `Stabilised`, ...). UC1 values the same way (`With delay`, `Has employment`); `NA` → `Not detected`;
-  tied values `a|b` → `Mixed`; confidence `High / Medium / Low`. Column headers in words
+  tied values `a|b` → `Lost employment / Has employment`; confidence `High / Medium / Low`. Column headers in words
   (`Payment intent`, `Payment intent confidence`), no underscores.
 - **Value order:** Deterioration by family (curing now, cure history, stopped suddenly, never paid, unknown);
   Location, Reachability, Credibility, Ability as listed above; UC1 levels as in the UC1 guide, Not detected last.
