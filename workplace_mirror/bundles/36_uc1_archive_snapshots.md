@@ -1,6 +1,6 @@
-# Mirror bundle 35 — UC1 tables from the UC1 team's archive, latest run folder (read only)
+# Mirror bundle 36 — UC1 archive read by snapshot_date month folders (read only; corrects bundle 35)
 
-apply_bundle version: 7 · built 2026-12-01 from `246d878..7322e0b` · source: 1 added, 2 replaced, 0 deleted · helpers: 0
+apply_bundle version: 7 · built 2026-12-01 from `7322e0b..06c8705` · source: 1 added, 2 replaced, 1 deleted · helpers: 0
 
 ## Steps — do these in order, from the workplace repo root
 
@@ -13,10 +13,10 @@ block exactly as it is.
 **Step 1.** Work on a branch (the apply script refuses to run on main):
 
 ```bash
-git checkout -b feature/uc1_archive_latest
+git checkout -b feature/uc1_archive_snapshots
 ```
 
-**Step 2.** Create the folder, then save this file **raw** (GitHub → Raw → copy all) as `data/input/mirror_bundles/35_uc1_archive_latest.md`:
+**Step 2.** Create the folder, then save this file **raw** (GitHub → Raw → copy all) as `data/input/mirror_bundles/36_uc1_archive_snapshots.md`:
 
 ```bash
 mkdir -p data/input/mirror_bundles
@@ -25,7 +25,7 @@ mkdir -p data/input/mirror_bundles
 **Step 3.** Write the apply script, apply, and list what changed — must end with `APPLY PASSED`:
 
 ```bash
-python -c "import pathlib, re; d = pathlib.Path('data/input/mirror_bundles'); md = (d / '35_uc1_archive_latest.md').read_text(encoding='utf-8'); sec = md.split('\n## Apply script\n', 1)[1]; m = re.search(r'^(\x60{5,})python\n(.*?)\n\1$', sec, re.S | re.M); (d / 'apply_bundle.py').write_text(m.group(2) + '\n', encoding='utf-8'); print('apply_bundle.py written')" && python data/input/mirror_bundles/apply_bundle.py data/input/mirror_bundles/35_uc1_archive_latest.md --apply && git status --short
+python -c "import pathlib, re; d = pathlib.Path('data/input/mirror_bundles'); md = (d / '36_uc1_archive_snapshots.md').read_text(encoding='utf-8'); sec = md.split('\n## Apply script\n', 1)[1]; m = re.search(r'^(\x60{5,})python\n(.*?)\n\1$', sec, re.S | re.M); (d / 'apply_bundle.py').write_text(m.group(2) + '\n', encoding='utf-8'); print('apply_bundle.py written')" && python data/input/mirror_bundles/apply_bundle.py data/input/mirror_bundles/36_uc1_archive_snapshots.md --apply && git status --short
 ```
 
 A file this repo changed since the bundle's copy (an edit at work, a lint fix) is
@@ -34,26 +34,33 @@ committing.
 
 **Step 4.** Ask Sonnet the following in one go, and fix what it finds before committing:
 
-> **Goal.** Bundle 35 switches four UC1 catalog entries to the UC1 team's archive (latest run folder) through a new read-only dataset, `enbd_collections.datasets.latest_folder_dataset.LatestFolderDataset`. Read its docstring.
+> **Goal.** Bundle 36 replaces `LatestFolderDataset` with `enbd_collections.datasets.snapshot_folder_dataset.SnapshotFolderDataset`, a read-only dataset for the UC1 archive's `snapshot_date=` month folders. Read its docstring.
 >
-> **Hard rules:** the dataset must never write. Don't add any save, overwrite, `noop` write or delete. Change nothing else.
+> **Hard rules:** the dataset must never write. Don't add any save, overwrite, `noop` write or delete. Change nothing else in `src` / `conf`.
 >
 > **Deliverables in your reply:**
-> 1. Every top-level key the apply added or removed in `conf/base/catalog/*.yml`, compared with the last commit. Expected: none added, none removed; only the four entries' `type` / `filepath` changed. Put back anything else that changed.
-> 2. `src/enbd_collections/datasets/__init__.py` exists, and `python -c "import enbd_collections.datasets.latest_folder_dataset"` imports. A `DataCatalog.from_config` of the four entries builds without error, with no load.
-> 3. No catalog entry of the four is an output of any registered pipeline (search the node outputs).
-> 4. A unit test in the existing test style, on a local temp folder: the latest non-empty folder is read, `save` raises, and the folder is unchanged afterwards. It passes. black, ruff and pylint are clean on the touched files.
+> 1. No catalog top-level key was added or removed against the last commit; only the four UC1 entries changed. `latest_folder_dataset.py` and its test are gone, and nothing imports or names `LatestFolderDataset`.
+> 2. `python -c "import enbd_collections.datasets.snapshot_folder_dataset"` imports. A `DataCatalog.from_config` of the four entries builds, with no load.
+> 3. A unit test in the existing test style, replacing the bundle 35 one, on a local temp folder with `snapshot_date=` subfolders:
+>    - all folders stacked;
+>    - an exact snapshot;
+>    - a missing snapshot → the latest before it;
+>    - `save` raises;
+>    - the folder is unchanged afterwards.
+>
+>    It passes. black, ruff and pylint are clean.
+> 4. In `tmp_validation/grr_combination_workbook/grr_workbook_snippet.py`, UC1 comes from `catalog.load("crx_uc1_full_export")` (every month, with `snapshot_date`). The snippet keeps `MONTH_END` and picks that month itself, else the latest before it, as `uc1_rows` already does. The inventory step no longer builds path-based temp entries for this table. Commit the snippet in its temp folder.
 
 **Step 5.** Commit the source only, and push:
 
 ```bash
-git add src conf && git commit -m "Bundle 35: UC1 tables read from the UC1 team's archive (latest run folder), read only" && git push -u origin feature/uc1_archive_latest
+git add src conf && git commit -m "Bundle 36: UC1 archive read by snapshot_date month folders, read only" && git push -u origin feature/uc1_archive_snapshots
 ```
 
 **Undo** (before step 5) — puts every touched file back to the last commit:
 
 ```bash
-python data/input/mirror_bundles/apply_bundle.py data/input/mirror_bundles/35_uc1_archive_latest.md --revert
+python data/input/mirror_bundles/apply_bundle.py data/input/mirror_bundles/36_uc1_archive_snapshots.md --revert
 ```
 
 ### In PROD
@@ -61,64 +68,74 @@ python data/input/mirror_bundles/apply_bundle.py data/input/mirror_bundles/35_uc
 **Step 6.** Get the branch:
 
 ```bash
-git fetch origin && git checkout feature/uc1_archive_latest && git pull
+git fetch origin && git checkout feature/uc1_archive_snapshots && git pull
 ```
 
 **Step 7.** In PROD after the pull. Read only; nothing is rebuilt.
 
-1. List the run folders the dataset chooses from (paste the output):
+1. List the month folders (paste the output):
 
 ```bash
 for t in customer_signal_export signal_level_posteriors time_weighted_signal_aggregation; do hdfs dfs -ls hdfs://cdpprod/ai_data/sandpit_aacoe/ai_adv/risk_collections/risk_collections/dev/UC1/file_store/current/outputs/timelines/archive/$t; done
 ```
 
-2. Load each entry once and print the folder read, the row count and the `snapshot_date` range (paste the output):
+2. Load each entry once and print the rows per `snapshot_date` (paste the output):
 
 ```bash
 python -c "
 import logging; logging.basicConfig(level=logging.INFO)
 from pathlib import Path
-from pyspark.sql import functions as F
 from kedro.framework.startup import bootstrap_project
 from kedro.framework.session import KedroSession
 bootstrap_project(Path.cwd())
 with KedroSession.create(env='dev') as s:
     cat = s.load_context().catalog
     for name in ['crx_uc1_customer_signal_export', 'crx_uc1_full_export', 'crx_uc1_full_posteriors', 'crx_uc1_full_time_weighted']:
-        df = cat.load(name)
-        rng = df.agg(F.min('snapshot_date'), F.max('snapshot_date')).first() if 'snapshot_date' in df.columns else None
-        print(name, df.count(), rng)
+        print(name, sorted(cat.load(name).groupBy('snapshot_date').count().collect()))
 "
 ```
 
-Expected: each entry logs `... reading <latest run folder>`, with no `modified last` warning. If that warning shows, paste it: the folder names may not sort by time, and the entry can be pinned with `subfolder:`.
+3. Run the GRR workbook snippet for cc_60_180 (`MONTH_END = 2026-08-31`).
+
+Expected:
+- `crx_uc1_customer_signal_export` reads one snapshot: the persona end date, or the latest before it.
+- The three `crx_uc1_full_*` entries read every month folder, 03-31 to 09-30.
+- The workbook uses UC1 `snapshot_date` 2026-08-31.
+
+If posteriors or time-weighted have no `snapshot_date=` folders, the load fails with "no non-empty snapshot_date folder". Paste that.
 
 **When you are done**, give the *Cleanup prompt* at the bottom to the workplace
 assistant in UAT.
 
 ## What this bundle does
 
-**What this bundle does.** UC1's customer table, posteriors and time-weighted aggregation are read from the UC1 team's own archive, latest run folder, instead of the shared copy. The UC1 team stopped copying to the shared folder: its last update is 2026-11-26. **Read only: nothing in this bundle can write to those folders.** Apply on top of bundle 34 and its cleanup.
+**What this bundle does.** Corrects bundle 35. The UC1 team's archive keeps **one `snapshot_date=YYYY-MM-DD` folder per month end** (03-31 … 09-30), not one folder per run. Bundle 35's "latest folder" therefore read only `snapshot_date=2026-09-30`, and the GRR workbook failed for 2026-08-31. **Still read only: nothing in this bundle can write to those folders.** Apply on top of bundle 35.
 
-- **New dataset** `enbd_collections.datasets.latest_folder_dataset.LatestFolderDataset`:
-  - It lists the subfolders of `filepath`, skips hidden (`_`, `.`) and empty ones, and loads the one whose name sorts last.
-  - It warns when another folder was modified later, so a naming that doesn't sort by time shows in the log.
-  - `subfolder:` pins one folder.
-  - It logs the folder it reads.
-  - **`save` raises. Loading only lists and reads**: there is no write of any kind, not even Spark's `noop` sink.
-- **Catalog:** four entries now point at `hdfs://cdpprod/ai_data/sandpit_aacoe/ai_adv/risk_collections/risk_collections/dev/UC1/file_store/current/outputs/timelines/archive/<table>`:
+- **New dataset** `enbd_collections.datasets.snapshot_folder_dataset.SnapshotFolderDataset` replaces `LatestFolderDataset`, which is deleted:
+  - It reads each non-empty `snapshot_date=` folder on its own; a root load fails when a folder is empty.
+  - It adds a `snapshot_date` column from the folder name when the files don't carry one.
+  - `snapshot` not set: every folder, stacked, and the reader picks its month.
+  - `snapshot` set: that folder, else the latest one before it, with a warning. If there is none before it, the load fails.
+  - **`save` raises. Loading only lists and reads.**
+- **Catalog:**
 
-  | Catalog file | Entry | Table |
-  |---|---|---|
-  | `catalog_crx.yml` | `crx_uc1_customer_signal_export` | `customer_signal_export` (used by the UC1 stated pipeline) |
-  | `catalog_tmp_uc1_full.yml` | `crx_uc1_full_export` | `customer_signal_export` |
-  | `catalog_tmp_uc1_full.yml` | `crx_uc1_full_posteriors` | `signal_level_posteriors` |
-  | `catalog_tmp_uc1_full.yml` | `crx_uc1_full_time_weighted` | `time_weighted_signal_aggregation` |
+  | Entry | Reads |
+  |---|---|
+  | `crx_uc1_customer_signal_export` (UC1 stated pipeline) | one snapshot: `snapshot: "${globals:crx_persona.persona_end_date}"`, else the latest before it, as with the old single-snapshot shared copy |
+  | `crx_uc1_full_export`, `crx_uc1_full_posteriors`, `crx_uc1_full_time_weighted` (snippets, the GRR workbook) | every month, with `snapshot_date`; the snippet picks its month |
 
-  The other UC1 entries (metadata, evidence, conflicts, simple aggregation) are unchanged.
 - No pipeline or node changes.
 
-Tested in the mirror: spec test `checks/latest_folder_spec.py` (local Spark, 7 cases): the latest non-empty folder by name, an empty newer folder skipped, a hidden folder skipped, the pinned folder, a pinned empty folder refused, save refused, the folder unchanged after load and save, a missing root. black, ruff and pylint are clean.
+Tested in the mirror: spec test `checks/snapshot_folder_spec.py` (local Spark, 8 cases):
+- all folders stacked, with the empty and stray folders skipped;
+- the exact snapshot;
+- a missing snapshot → the latest before it;
+- an empty snapshot → the latest before it;
+- nothing before → the load fails;
+- save refused, nothing written;
+- a missing root.
+
+black, ruff and pylint are clean.
 
 ## Instructions for the workplace assistant
 
@@ -135,547 +152,15 @@ Tested in the mirror: spec test `checks/latest_folder_spec.py` (local Spark, 7 c
 |---|---|
 | replace | `conf/base/catalog/catalog_crx.yml` |
 | replace | `conf/base/catalog/catalog_tmp_uc1_full.yml` |
-| add | `src/enbd_collections/datasets/latest_folder_dataset.py` |
+| add | `src/enbd_collections/datasets/snapshot_folder_dataset.py` |
+| delete | `src/enbd_collections/datasets/latest_folder_dataset.py` |
 
 ## Files
 
 ### FILE: `conf/base/catalog/catalog_crx.yml`
-action: replace · base sha256 `74e87bd5995f670c5f898cc4e8ee60d87c955b29f3229b1a939b69a26c6cf061` · base trailing newline: yes · new sha256 `5dbf4c128fe4b1bc213675ca449188c13fbd436fb634b5056b2d11acfb118ea1` · new trailing newline: yes
+action: replace · base sha256 `5dbf4c128fe4b1bc213675ca449188c13fbd436fb634b5056b2d11acfb118ea1` · base trailing newline: yes · new sha256 `cb3e6f3bd6d7160aecb9940b3a2e9dd5a3eb2021077bbe99ba8e69e33942518b` · new trailing newline: yes
 
 Base (as photographed — used only for the safety check and --revert):
-
-`````yaml
-# ==============================================================================
-# CRX (collections-risk experimental) asset catalog
-#
-# All assets created by the persona-axis pipelines live here, under the
-# 'crx_' prefix. This separation makes the abandon path clean:
-#   rm conf/base/catalog/catalog_crx.yml
-#   rm -r src/enbd_collections/pipelines/crx_persona/
-#   revert the one-line addition to pipeline_registry.py
-#
-# Physical paths: ${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/<asset_name>
-# model_id-namespaced — each model run writes to its own directory.
-# ==============================================================================
-
-# -- CC raw extracts for A3 ------------------------------------------------------
-# Grain: (contract_id, observation_date) — one row per account per date.
-# Built by the crx_cc_raw_extract pipeline; the CC A3 pipeline reads crx_cc_transactions,
-# crx_cc_balance and crx_cc_billing. Read from raw because the spine-scoped primaries
-# lack the history the cc_180_plus windows need.
-# Grain: (account_id). The per-account [acct_start, acct_end] window of the CC raw
-# extracts, from the A3 episode anchor (build_cc_acct_windows).
-crx_cc_acct_windows:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_acct_windows"
-  save_args:
-    mode: overwrite
-
-crx_cc_transactions:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_transactions"
-  save_args:
-    mode: overwrite
-
-crx_cc_balance:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_balance"
-  save_args:
-    mode: overwrite
-
-# Grain: (contract_id, observation_date): one row per billing cycle, with due_date and
-# next_billing_date (the next statement). A3 builds its cycles from it.
-crx_cc_billing:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_billing"
-  save_args:
-    mode: overwrite
-
-# -- CC full billing history ------------------------------------------------
-# Grain: (account_id, billing_date) — one row per billing cycle.
-# Full history, no date window — built straight from raw_stg_billing (dlq_bucket
-# parsed from add_info), leftsemi-scoped to cc_spine.
-crx_cc_full_history:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_full_history"
-  save_args:
-    mode: overwrite
-
-# -- CC A4 deterioration: DPD journey (one shuffle + per-account Python engine) --
-# Built from crx_cc_full_history by the shared crx_persona/_dpd_journey/ package
-# (CC scheme; RL uses the same package with its own scheme).
-# restructure_blind_spot_flag is derived from crx_cc_full_history alone
-# (see cc_a4_deterioration/nodes.py).
-
-# Intermediate — one row per account: build_status + gap-filled monthly
-# dlq_buckets array<int> (oldest -> newest, native buckets) + audit columns.
-# Every account in crx_cc_full_history gets a row (nothing silently dropped);
-# build_cc_a4_deterioration keeps only build_status == 'ok'.
-crx_cc_dpd_sequences:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_dpd_sequences"
-  save_args:
-    mode: overwrite
-
-# Shipped output — DPD-journey deterioration state (one state tree, 7 states,
-# same vocabulary in both segments), scoped to accounts whose most recent
-# (native) bucket is in the run's segment (60_180: CC native 4-7; 180_plus:
-# CC native 8-9).
-crx_cc_a4_deterioration:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a4_deterioration"
-  save_args:
-    mode: overwrite
-
-# ── CC A2 Locatability (shared a2_locatability engine) ─────────────────────────
-# Inputs: crx_cc_obs_base, feat_cif_location_monthly, dcore_prm_followup_outcomes,
-#         prm_dcore_account_agreements, prm_contract, prm_client, feat_demographics_cif.
-# Grain: (account_id, observation_date), month ends, persona months.
-# location_state ∈ {skip, in_country, unknown}; reachability_state ∈ {reachable,
-# non_reachable, unknown}; a2_state = "deceased" or "<location>__<reachability>".
-# Spec: workplace_mirror/specs/A2_locatability_spec.md.
-
-crx_cc_a2_location_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a2_location_signals"
-  save_args:
-    mode: overwrite
-
-crx_cc_a2_dcore_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a2_dcore_signals"
-  save_args:
-    mode: overwrite
-
-crx_cc_a2_way4_deceased:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a2_way4_deceased"
-  save_args:
-    mode: overwrite
-
-crx_cc_a2_demographics_deceased:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a2_demographics_deceased"
-  save_args:
-    mode: overwrite
-
-crx_cc_a2_locatability:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a2_locatability"
-  save_args:
-    mode: overwrite
-
-# ── Observation base: (account_id, observation_date, cif_id), one per product ──
-crx_cc_obs_base:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_obs_base"
-  save_args:
-    mode: overwrite
-
-crx_rl_obs_base:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_obs_base"
-  save_args:
-    mode: overwrite
-
-# ── CC A1 ability (shared a1_ability engine) ────────────────────────────────
-# Signal tables at (account_id, observation_date) and the axis crx_cc_a1_ability:
-# a1_state in {high, moderate, low, unknown}; a1_state_label in {High, Moderate, Low,
-# Unknown}; a1_unknown_reason in {no_casa, dormant_casa} on unknown rows; a1_reason the
-# strongest family (income, money_in, money_out, cross_product) or distress.
-crx_cc_a1_income_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a1_income_signals"
-  save_args:
-    mode: overwrite
-
-crx_cc_a1_casa_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a1_casa_signals"
-  save_args:
-    mode: overwrite
-
-crx_cc_a1_cross_product_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a1_cross_product_signals"
-  save_args:
-    mode: overwrite
-
-crx_cc_a1_distress_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a1_distress_signals"
-  save_args:
-    mode: overwrite
-
-crx_cc_a1_eosb_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a1_eosb_signals"
-  save_args:
-    mode: overwrite
-
-crx_cc_a1_liquidity_anchor:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a1_liquidity_anchor"
-  save_args:
-    mode: overwrite
-
-crx_cc_a1_ability:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a1_ability"
-  save_args:
-    mode: overwrite
-
-# ── CC A3 Payment Credibility (shared a3_credibility engine) ──────────────────
-# Grain: (account_id, observation_date), month ends, persona months (crx_cc_obs_base).
-# a3_state ∈ {payment_credibility_high, payment_credibility_moderate,
-#             payment_credibility_low, payment_credibility_unknown}.
-# crx_cc_a3_episode: the episode anchor from A4; crx_cc_a3_instalments: the DCORE plan
-# instalments; crx_cc_a3_promise_events: the promise events judged by payment.
-# Spec: workplace_mirror/specs/A3_credibility_spec.md.
-
-crx_cc_a3_commitment_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a3_commitment_signals"
-  save_args:
-    mode: overwrite
-
-crx_cc_a3_episode:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a3_episode"
-  save_args:
-    mode: overwrite
-
-crx_cc_a3_instalments:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a3_instalments"
-  save_args:
-    mode: overwrite
-
-crx_cc_a3_promise_events:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a3_promise_events"
-  save_args:
-    mode: overwrite
-
-crx_cc_a3_payment_credibility:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a3_payment_credibility"
-  save_args:
-    mode: overwrite
-
-# the dues and payments the A3 ledger, promise events and contacts read
-crx_cc_a3_dues:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a3_dues"
-  save_args:
-    mode: overwrite
-
-crx_cc_a3_payments:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a3_payments"
-  save_args:
-    mode: overwrite
-
-# ── RL Foundation (RL-B1) ───────────────────────────────────────────────────
-# Grain: (account_id, month_end_date). Full monthly history for all RL spine
-# accounts. Source: int_loan_master (month-end snapshots). No date window: A4 reads
-# the whole DPD history to find the current delinquency episode.
-crx_rl_full_history:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_full_history"
-  save_args:
-    mode: overwrite
-
-# ── RL A4 deterioration: DPD journey (one shuffle + per-account Python engine) ──
-# Built from crx_rl_full_history by the shared crx_persona/_dpd_journey/ package
-# (RL scheme; CC uses the same package with its own scheme).
-
-# Intermediate — one row per account: build_status + gap-filled monthly
-# dlq_buckets array<int> (oldest -> newest, native buckets) + audit columns.
-# Every account in crx_rl_full_history gets a row (nothing silently dropped);
-# build_rl_a4_deterioration keeps only build_status == 'ok'.
-crx_rl_dpd_sequences:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_dpd_sequences"
-  save_args:
-    mode: overwrite
-
-# Shipped output — DPD-journey deterioration state (one state tree, 7 states,
-# same vocabulary in both segments), scoped to accounts whose most recent
-# (native) bucket is in the run's segment (60_180: RL native 3-6; 180_plus:
-# RL native 7).
-crx_rl_a4_deterioration:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a4_deterioration"
-  save_args:
-    mode: overwrite
-
-# Spine history with the original loans of matched restructured accounts in front.
-crx_rl_full_history_linked:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_full_history_linked"
-  save_args:
-    mode: overwrite
-
-# One row per restructure chain: when it is known, its size and match audit.
-crx_rl_restructure_chains:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_restructure_chains"
-  save_args:
-    mode: overwrite
-
-# crx_rl_dpd_sequences on the linked history.
-crx_rl_dpd_sequences_linked:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_dpd_sequences_linked"
-  save_args:
-    mode: overwrite
-
-# ── RL A1 ability (shared a1_ability engine) ────────────────────────────────
-# Signal tables at (account_id, observation_date) and the axis crx_rl_a1_ability:
-# a1_state in {high, moderate, low, unknown}; a1_state_label in {High, Moderate, Low,
-# Unknown}; a1_unknown_reason in {no_casa, dormant_casa} on unknown rows; a1_reason the
-# strongest family (income, money_in, money_out, cross_product) or distress.
-crx_rl_a1_income_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a1_income_signals"
-  save_args:
-    mode: overwrite
-
-crx_rl_a1_casa_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a1_casa_signals"
-  save_args:
-    mode: overwrite
-
-crx_rl_a1_cross_product_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a1_cross_product_signals"
-  save_args:
-    mode: overwrite
-
-crx_rl_a1_distress_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a1_distress_signals"
-  save_args:
-    mode: overwrite
-
-crx_rl_a1_eosb_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a1_eosb_signals"
-  save_args:
-    mode: overwrite
-
-crx_rl_a1_liquidity_anchor:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a1_liquidity_anchor"
-  save_args:
-    mode: overwrite
-
-crx_rl_a1_ability:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a1_ability"
-  save_args:
-    mode: overwrite
-
-# ── RL A2 Locatability (shared a2_locatability engine) ─────────────────────────
-# Inputs: crx_rl_obs_base, feat_cif_location_monthly, dcore_prm_followup_outcomes,
-#         prm_dcore_account_agreements, prm_contract, prm_client, feat_demographics_cif.
-# Grain: (account_id, observation_date), month ends, persona months.
-# location_state ∈ {skip, in_country, unknown}; reachability_state ∈ {reachable,
-# non_reachable, unknown}; a2_state = "deceased" or "<location>__<reachability>".
-# Spec: workplace_mirror/specs/A2_locatability_spec.md.
-
-crx_rl_a2_location_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a2_location_signals"
-  save_args:
-    mode: overwrite
-
-crx_rl_a2_dcore_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a2_dcore_signals"
-  save_args:
-    mode: overwrite
-
-crx_rl_a2_way4_deceased:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a2_way4_deceased"
-  save_args:
-    mode: overwrite
-
-crx_rl_a2_demographics_deceased:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a2_demographics_deceased"
-  save_args:
-    mode: overwrite
-
-crx_rl_a2_locatability:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a2_locatability"
-  save_args:
-    mode: overwrite
-
-# ── RL A3 Payment Credibility (shared a3_credibility engine) ──────────────────
-# Grain and states as CC (crx_rl_obs_base).
-crx_rl_a3_commitment_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a3_commitment_signals"
-  save_args:
-    mode: overwrite
-
-crx_rl_a3_episode:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a3_episode"
-  save_args:
-    mode: overwrite
-
-crx_rl_a3_instalments:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a3_instalments"
-  save_args:
-    mode: overwrite
-
-crx_rl_a3_promise_events:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a3_promise_events"
-  save_args:
-    mode: overwrite
-
-crx_rl_a3_payment_credibility:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a3_payment_credibility"
-  save_args:
-    mode: overwrite
-
-# the dues and payments the A3 ledger, promise events and contacts read
-crx_rl_a3_dues:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a3_dues"
-  save_args:
-    mode: overwrite
-
-crx_rl_a3_payments:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a3_payments"
-  save_args:
-    mode: overwrite
-
-# ── UC1 stated block (stated ability A5, stated intent A6, dispute / request flags) ──
-# UC1's outputs, read as they are from the shared file store (read only; written by the
-# UC1 team, never by us). No model_id in the path: one store for all model_ids.
-# The pipeline reads the customer table and the call metadata.
-crx_uc1_customer_signal_export:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/timelines/customer_signal_export"
-
-crx_uc1_metadata:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/metadata"
-
-# Read only by the UC1 validation snippets (tmp_validation/uc1_full), not by the pipeline.
-crx_uc1_extracted_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/extracted_signals"
-
-crx_uc1_simple_signal_aggregation:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/timelines/simple_signal_aggregation"
-
-crx_uc1_signal_level_conflicts:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/timelines/signal_level_conflicts"
-
-# Grain (account_id, observation_date); only the UC1 month (uc1_month_end, else
-# persona_end_date) is scored.
-crx_cc_uc1_conversation_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_uc1_conversation_signals"
-  save_args:
-    mode: overwrite
-
-crx_cc_uc1_stated:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_uc1_stated"
-  save_args:
-    mode: overwrite
-
-crx_rl_uc1_conversation_signals:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_uc1_conversation_signals"
-  save_args:
-    mode: overwrite
-
-crx_rl_uc1_stated:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_uc1_stated"
-  save_args:
-    mode: overwrite
-`````
-
-New:
 
 `````yaml
 # ==============================================================================
@@ -1208,44 +693,545 @@ crx_rl_uc1_stated:
     mode: overwrite
 `````
 
-### FILE: `conf/base/catalog/catalog_tmp_uc1_full.yml`
-action: replace · base sha256 `2e11efaa9cb7f25ea5615bd265d8ab984edfdb2fec9a682f00ff2257050dd198` · base trailing newline: yes · new sha256 `f67857c14a2f3e2e79fd7e43a1e0e934def66e72a79ee5fd13779ed2478626a4` · new trailing newline: yes
-
-Base (as photographed — used only for the safety check and --revert):
+New:
 
 `````yaml
-# Temporary (UC1 full export exploration, tmp_validation/uc1_full); removed in the cleanup.
-# The UC1 team's tables in the shared store, read only. Explicit entries (no dataset factories). Distinct keys from
-# catalog_tmp_uc1_cov.yml so both files can load together. The evidence entry gives the parent folder: the snippet lists the
-# snapshot_date=YYYY-MM-DD folders and reads the non-empty ones one by one (a root load fails: UNABLE_TO_INFER_SCHEMA).
-crx_uc1_full_export:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/timelines/customer_signal_export"
+# ==============================================================================
+# CRX (collections-risk experimental) asset catalog
+#
+# All assets created by the persona-axis pipelines live here, under the
+# 'crx_' prefix. This separation makes the abandon path clean:
+#   rm conf/base/catalog/catalog_crx.yml
+#   rm -r src/enbd_collections/pipelines/crx_persona/
+#   revert the one-line addition to pipeline_registry.py
+#
+# Physical paths: ${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/<asset_name>
+# model_id-namespaced — each model run writes to its own directory.
+# ==============================================================================
 
-crx_uc1_full_evidence:
+# -- CC raw extracts for A3 ------------------------------------------------------
+# Grain: (contract_id, observation_date) — one row per account per date.
+# Built by the crx_cc_raw_extract pipeline; the CC A3 pipeline reads crx_cc_transactions,
+# crx_cc_balance and crx_cc_billing. Read from raw because the spine-scoped primaries
+# lack the history the cc_180_plus windows need.
+# Grain: (account_id). The per-account [acct_start, acct_end] window of the CC raw
+# extracts, from the A3 episode anchor (build_cc_acct_windows).
+crx_cc_acct_windows:
   type: spark.SparkDataset
   file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/timelines/proposer_level_observations"
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_acct_windows"
+  save_args:
+    mode: overwrite
 
-crx_uc1_full_posteriors:
+crx_cc_transactions:
   type: spark.SparkDataset
   file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/timelines/signal_level_posteriors"
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_transactions"
+  save_args:
+    mode: overwrite
 
-crx_uc1_full_time_weighted:
+crx_cc_balance:
   type: spark.SparkDataset
   file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/timelines/time_weighted_signal_aggregation"
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_balance"
+  save_args:
+    mode: overwrite
 
-# The quick check's proven entry (one partition folder: the persona end date's); fallback only.
-crx_uc1_full_evidence_end:
+# Grain: (contract_id, observation_date): one row per billing cycle, with due_date and
+# next_billing_date (the next statement). A3 builds its cycles from it.
+crx_cc_billing:
   type: spark.SparkDataset
   file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/timelines/proposer_level_observations/snapshot_date=${globals:crx_persona.persona_end_date}"
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_billing"
+  save_args:
+    mode: overwrite
+
+# -- CC full billing history ------------------------------------------------
+# Grain: (account_id, billing_date) — one row per billing cycle.
+# Full history, no date window — built straight from raw_stg_billing (dlq_bucket
+# parsed from add_info), leftsemi-scoped to cc_spine.
+crx_cc_full_history:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_full_history"
+  save_args:
+    mode: overwrite
+
+# -- CC A4 deterioration: DPD journey (one shuffle + per-account Python engine) --
+# Built from crx_cc_full_history by the shared crx_persona/_dpd_journey/ package
+# (CC scheme; RL uses the same package with its own scheme).
+# restructure_blind_spot_flag is derived from crx_cc_full_history alone
+# (see cc_a4_deterioration/nodes.py).
+
+# Intermediate — one row per account: build_status + gap-filled monthly
+# dlq_buckets array<int> (oldest -> newest, native buckets) + audit columns.
+# Every account in crx_cc_full_history gets a row (nothing silently dropped);
+# build_cc_a4_deterioration keeps only build_status == 'ok'.
+crx_cc_dpd_sequences:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_dpd_sequences"
+  save_args:
+    mode: overwrite
+
+# Shipped output — DPD-journey deterioration state (one state tree, 7 states,
+# same vocabulary in both segments), scoped to accounts whose most recent
+# (native) bucket is in the run's segment (60_180: CC native 4-7; 180_plus:
+# CC native 8-9).
+crx_cc_a4_deterioration:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a4_deterioration"
+  save_args:
+    mode: overwrite
+
+# ── CC A2 Locatability (shared a2_locatability engine) ─────────────────────────
+# Inputs: crx_cc_obs_base, feat_cif_location_monthly, dcore_prm_followup_outcomes,
+#         prm_dcore_account_agreements, prm_contract, prm_client, feat_demographics_cif.
+# Grain: (account_id, observation_date), month ends, persona months.
+# location_state ∈ {skip, in_country, unknown}; reachability_state ∈ {reachable,
+# non_reachable, unknown}; a2_state = "deceased" or "<location>__<reachability>".
+# Spec: workplace_mirror/specs/A2_locatability_spec.md.
+
+crx_cc_a2_location_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a2_location_signals"
+  save_args:
+    mode: overwrite
+
+crx_cc_a2_dcore_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a2_dcore_signals"
+  save_args:
+    mode: overwrite
+
+crx_cc_a2_way4_deceased:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a2_way4_deceased"
+  save_args:
+    mode: overwrite
+
+crx_cc_a2_demographics_deceased:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a2_demographics_deceased"
+  save_args:
+    mode: overwrite
+
+crx_cc_a2_locatability:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a2_locatability"
+  save_args:
+    mode: overwrite
+
+# ── Observation base: (account_id, observation_date, cif_id), one per product ──
+crx_cc_obs_base:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_obs_base"
+  save_args:
+    mode: overwrite
+
+crx_rl_obs_base:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_obs_base"
+  save_args:
+    mode: overwrite
+
+# ── CC A1 ability (shared a1_ability engine) ────────────────────────────────
+# Signal tables at (account_id, observation_date) and the axis crx_cc_a1_ability:
+# a1_state in {high, moderate, low, unknown}; a1_state_label in {High, Moderate, Low,
+# Unknown}; a1_unknown_reason in {no_casa, dormant_casa} on unknown rows; a1_reason the
+# strongest family (income, money_in, money_out, cross_product) or distress.
+crx_cc_a1_income_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a1_income_signals"
+  save_args:
+    mode: overwrite
+
+crx_cc_a1_casa_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a1_casa_signals"
+  save_args:
+    mode: overwrite
+
+crx_cc_a1_cross_product_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a1_cross_product_signals"
+  save_args:
+    mode: overwrite
+
+crx_cc_a1_distress_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a1_distress_signals"
+  save_args:
+    mode: overwrite
+
+crx_cc_a1_eosb_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a1_eosb_signals"
+  save_args:
+    mode: overwrite
+
+crx_cc_a1_liquidity_anchor:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a1_liquidity_anchor"
+  save_args:
+    mode: overwrite
+
+crx_cc_a1_ability:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a1_ability"
+  save_args:
+    mode: overwrite
+
+# ── CC A3 Payment Credibility (shared a3_credibility engine) ──────────────────
+# Grain: (account_id, observation_date), month ends, persona months (crx_cc_obs_base).
+# a3_state ∈ {payment_credibility_high, payment_credibility_moderate,
+#             payment_credibility_low, payment_credibility_unknown}.
+# crx_cc_a3_episode: the episode anchor from A4; crx_cc_a3_instalments: the DCORE plan
+# instalments; crx_cc_a3_promise_events: the promise events judged by payment.
+# Spec: workplace_mirror/specs/A3_credibility_spec.md.
+
+crx_cc_a3_commitment_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a3_commitment_signals"
+  save_args:
+    mode: overwrite
+
+crx_cc_a3_episode:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a3_episode"
+  save_args:
+    mode: overwrite
+
+crx_cc_a3_instalments:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a3_instalments"
+  save_args:
+    mode: overwrite
+
+crx_cc_a3_promise_events:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a3_promise_events"
+  save_args:
+    mode: overwrite
+
+crx_cc_a3_payment_credibility:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a3_payment_credibility"
+  save_args:
+    mode: overwrite
+
+# the dues and payments the A3 ledger, promise events and contacts read
+crx_cc_a3_dues:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a3_dues"
+  save_args:
+    mode: overwrite
+
+crx_cc_a3_payments:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_a3_payments"
+  save_args:
+    mode: overwrite
+
+# ── RL Foundation (RL-B1) ───────────────────────────────────────────────────
+# Grain: (account_id, month_end_date). Full monthly history for all RL spine
+# accounts. Source: int_loan_master (month-end snapshots). No date window: A4 reads
+# the whole DPD history to find the current delinquency episode.
+crx_rl_full_history:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_full_history"
+  save_args:
+    mode: overwrite
+
+# ── RL A4 deterioration: DPD journey (one shuffle + per-account Python engine) ──
+# Built from crx_rl_full_history by the shared crx_persona/_dpd_journey/ package
+# (RL scheme; CC uses the same package with its own scheme).
+
+# Intermediate — one row per account: build_status + gap-filled monthly
+# dlq_buckets array<int> (oldest -> newest, native buckets) + audit columns.
+# Every account in crx_rl_full_history gets a row (nothing silently dropped);
+# build_rl_a4_deterioration keeps only build_status == 'ok'.
+crx_rl_dpd_sequences:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_dpd_sequences"
+  save_args:
+    mode: overwrite
+
+# Shipped output — DPD-journey deterioration state (one state tree, 7 states,
+# same vocabulary in both segments), scoped to accounts whose most recent
+# (native) bucket is in the run's segment (60_180: RL native 3-6; 180_plus:
+# RL native 7).
+crx_rl_a4_deterioration:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a4_deterioration"
+  save_args:
+    mode: overwrite
+
+# Spine history with the original loans of matched restructured accounts in front.
+crx_rl_full_history_linked:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_full_history_linked"
+  save_args:
+    mode: overwrite
+
+# One row per restructure chain: when it is known, its size and match audit.
+crx_rl_restructure_chains:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_restructure_chains"
+  save_args:
+    mode: overwrite
+
+# crx_rl_dpd_sequences on the linked history.
+crx_rl_dpd_sequences_linked:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_dpd_sequences_linked"
+  save_args:
+    mode: overwrite
+
+# ── RL A1 ability (shared a1_ability engine) ────────────────────────────────
+# Signal tables at (account_id, observation_date) and the axis crx_rl_a1_ability:
+# a1_state in {high, moderate, low, unknown}; a1_state_label in {High, Moderate, Low,
+# Unknown}; a1_unknown_reason in {no_casa, dormant_casa} on unknown rows; a1_reason the
+# strongest family (income, money_in, money_out, cross_product) or distress.
+crx_rl_a1_income_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a1_income_signals"
+  save_args:
+    mode: overwrite
+
+crx_rl_a1_casa_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a1_casa_signals"
+  save_args:
+    mode: overwrite
+
+crx_rl_a1_cross_product_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a1_cross_product_signals"
+  save_args:
+    mode: overwrite
+
+crx_rl_a1_distress_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a1_distress_signals"
+  save_args:
+    mode: overwrite
+
+crx_rl_a1_eosb_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a1_eosb_signals"
+  save_args:
+    mode: overwrite
+
+crx_rl_a1_liquidity_anchor:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a1_liquidity_anchor"
+  save_args:
+    mode: overwrite
+
+crx_rl_a1_ability:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a1_ability"
+  save_args:
+    mode: overwrite
+
+# ── RL A2 Locatability (shared a2_locatability engine) ─────────────────────────
+# Inputs: crx_rl_obs_base, feat_cif_location_monthly, dcore_prm_followup_outcomes,
+#         prm_dcore_account_agreements, prm_contract, prm_client, feat_demographics_cif.
+# Grain: (account_id, observation_date), month ends, persona months.
+# location_state ∈ {skip, in_country, unknown}; reachability_state ∈ {reachable,
+# non_reachable, unknown}; a2_state = "deceased" or "<location>__<reachability>".
+# Spec: workplace_mirror/specs/A2_locatability_spec.md.
+
+crx_rl_a2_location_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a2_location_signals"
+  save_args:
+    mode: overwrite
+
+crx_rl_a2_dcore_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a2_dcore_signals"
+  save_args:
+    mode: overwrite
+
+crx_rl_a2_way4_deceased:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a2_way4_deceased"
+  save_args:
+    mode: overwrite
+
+crx_rl_a2_demographics_deceased:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a2_demographics_deceased"
+  save_args:
+    mode: overwrite
+
+crx_rl_a2_locatability:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a2_locatability"
+  save_args:
+    mode: overwrite
+
+# ── RL A3 Payment Credibility (shared a3_credibility engine) ──────────────────
+# Grain and states as CC (crx_rl_obs_base).
+crx_rl_a3_commitment_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a3_commitment_signals"
+  save_args:
+    mode: overwrite
+
+crx_rl_a3_episode:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a3_episode"
+  save_args:
+    mode: overwrite
+
+crx_rl_a3_instalments:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a3_instalments"
+  save_args:
+    mode: overwrite
+
+crx_rl_a3_promise_events:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a3_promise_events"
+  save_args:
+    mode: overwrite
+
+crx_rl_a3_payment_credibility:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a3_payment_credibility"
+  save_args:
+    mode: overwrite
+
+# the dues and payments the A3 ledger, promise events and contacts read
+crx_rl_a3_dues:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a3_dues"
+  save_args:
+    mode: overwrite
+
+crx_rl_a3_payments:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_a3_payments"
+  save_args:
+    mode: overwrite
+
+# ── UC1 stated block (stated ability A5, stated intent A6, dispute / request flags) ──
+# UC1's outputs, read as they are (read only; written by the UC1 team, never by us). No
+# model_id in the path: one store for all model_ids. The pipeline reads the customer table
+# and the call metadata. The customer table comes from the UC1 team's own archive (one
+# snapshot_date= folder per month end; SnapshotFolderDataset cannot write): the folder at the
+# persona end date, else the latest before it. The shared copy is not kept current.
+crx_uc1_customer_signal_export:
+  type: enbd_collections.datasets.snapshot_folder_dataset.SnapshotFolderDataset
+  filepath: "hdfs://cdpprod/ai_data/sandpit_aacoe/ai_adv/risk_collections/risk_collections/dev/UC1/file_store/current/outputs/timelines/archive/customer_signal_export"
+  snapshot: "${globals:crx_persona.persona_end_date}"
+
+crx_uc1_metadata:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/metadata"
+
+# Read only by the UC1 validation snippets (tmp_validation/uc1_full), not by the pipeline.
+crx_uc1_extracted_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/extracted_signals"
+
+crx_uc1_simple_signal_aggregation:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/timelines/simple_signal_aggregation"
+
+crx_uc1_signal_level_conflicts:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/timelines/signal_level_conflicts"
+
+# Grain (account_id, observation_date); only the UC1 month (uc1_month_end, else
+# persona_end_date) is scored.
+crx_cc_uc1_conversation_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_uc1_conversation_signals"
+  save_args:
+    mode: overwrite
+
+crx_cc_uc1_stated:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_cc_uc1_stated"
+  save_args:
+    mode: overwrite
+
+crx_rl_uc1_conversation_signals:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_uc1_conversation_signals"
+  save_args:
+    mode: overwrite
+
+crx_rl_uc1_stated:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:model_id}/${globals:folders.persona}/crx/crx_rl_uc1_stated"
+  save_args:
+    mode: overwrite
 `````
 
-New:
+### FILE: `conf/base/catalog/catalog_tmp_uc1_full.yml`
+action: replace · base sha256 `f67857c14a2f3e2e79fd7e43a1e0e934def66e72a79ee5fd13779ed2478626a4` · base trailing newline: yes · new sha256 `fa615eb45ffd844064595d195807d897d5c91526db64d85561f830f2eb529f5d` · new trailing newline: yes
+
+Base (as photographed — used only for the safety check and --revert):
 
 `````yaml
 # Temporary (UC1 full export exploration, tmp_validation/uc1_full); removed in the cleanup.
@@ -1277,10 +1263,172 @@ crx_uc1_full_evidence_end:
   filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/timelines/proposer_level_observations/snapshot_date=${globals:crx_persona.persona_end_date}"
 `````
 
-### FILE: `src/enbd_collections/datasets/latest_folder_dataset.py`
-action: add · new sha256 `56c0af11b91650dd556a87f186f36a8861d0eb4607b9c2b7504d68a9400a69ef` · new trailing newline: yes
+New:
+
+`````yaml
+# Temporary (UC1 full export exploration, tmp_validation/uc1_full); removed in the cleanup.
+# The UC1 team's tables, read only. Export, posteriors and time-weighted come from the UC1 team's
+# own archive: every snapshot_date= folder stacked, with a snapshot_date column (SnapshotFolderDataset
+# cannot write); the snippet picks its month. The rest from the shared store. Explicit entries (no dataset factories). Distinct keys from
+# catalog_tmp_uc1_cov.yml so both files can load together. The evidence entry gives the parent folder: the snippet lists the
+# snapshot_date=YYYY-MM-DD folders and reads the non-empty ones one by one (a root load fails: UNABLE_TO_INFER_SCHEMA).
+crx_uc1_full_export:
+  type: enbd_collections.datasets.snapshot_folder_dataset.SnapshotFolderDataset
+  filepath: "hdfs://cdpprod/ai_data/sandpit_aacoe/ai_adv/risk_collections/risk_collections/dev/UC1/file_store/current/outputs/timelines/archive/customer_signal_export"
+
+crx_uc1_full_evidence:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/timelines/proposer_level_observations"
+
+crx_uc1_full_posteriors:
+  type: enbd_collections.datasets.snapshot_folder_dataset.SnapshotFolderDataset
+  filepath: "hdfs://cdpprod/ai_data/sandpit_aacoe/ai_adv/risk_collections/risk_collections/dev/UC1/file_store/current/outputs/timelines/archive/signal_level_posteriors"
+
+crx_uc1_full_time_weighted:
+  type: enbd_collections.datasets.snapshot_folder_dataset.SnapshotFolderDataset
+  filepath: "hdfs://cdpprod/ai_data/sandpit_aacoe/ai_adv/risk_collections/risk_collections/dev/UC1/file_store/current/outputs/timelines/archive/time_weighted_signal_aggregation"
+
+# The quick check's proven entry (one partition folder: the persona end date's); fallback only.
+crx_uc1_full_evidence_end:
+  type: spark.SparkDataset
+  file_format: parquet
+  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/timelines/proposer_level_observations/snapshot_date=${globals:crx_persona.persona_end_date}"
+`````
+
+### FILE: `src/enbd_collections/datasets/snapshot_folder_dataset.py`
+action: add · new sha256 `a207305149782d1906002b5bec4f48b25ed9ce8688c76807c2776bd328c40aa4` · new trailing newline: yes
 
 New:
+
+`````python
+"""Read-only Kedro dataset: a table another team keeps as ``snapshot_date=`` folders.
+
+The UC1 team's archive keeps one folder per month end, e.g.
+``.../outputs/timelines/archive/customer_signal_export/snapshot_date=2026-08-31``. Each
+non-empty folder is read on its own (a load of the root fails when a folder is empty)
+and gets a ``snapshot_date`` column (``YYYY-MM-DD``) from its folder name when the files
+do not carry one.
+
+- ``snapshot`` not set: every non-empty folder, stacked (``unionByName``). The reader
+  picks its month.
+- ``snapshot`` set: that folder; when it is missing or empty, the latest one before it,
+  with a warning. When there is none before it, the load fails.
+
+The dataset never writes: ``save`` raises, and loading only lists and reads.
+
+Catalog example::
+
+    crx_uc1_customer_signal_export:
+      type: enbd_collections.datasets.snapshot_folder_dataset.SnapshotFolderDataset
+      filepath: "hdfs://.../UC1/file_store/current/outputs/timelines/archive/customer_signal_export"
+      snapshot: "${globals:crx_persona.persona_end_date}"
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from functools import reduce
+from typing import Any
+
+from kedro.io.core import AbstractDataset, DatasetError
+from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import functions as F
+
+logger = logging.getLogger(__name__)
+_FOLDER = re.compile(r"snapshot_date=(\d{4}-\d{2}-\d{2})$")
+
+
+# Kedro aliases load / save to _load / _save; there is no base __init__ to call.
+# pylint: disable=abstract-method,super-init-not-called
+class SnapshotFolderDataset(AbstractDataset[None, DataFrame]):
+    """One or all ``snapshot_date=`` folders of ``filepath``, read only."""
+
+    def __init__(  # pylint: disable=too-many-arguments
+        self,
+        *,
+        filepath: str,
+        snapshot: str | None = None,
+        file_format: str = "parquet",
+        load_args: dict[str, Any] | None = None,
+        metadata: dict[str, Any] | None = None,
+    ) -> None:
+        self._root = filepath.rstrip("/")
+        self._snapshot = str(snapshot) if snapshot else None
+        self._format = file_format
+        self._load_args = load_args or {}
+        self.metadata = metadata
+
+    def _describe(self) -> dict[str, Any]:
+        return {"filepath": self._root, "snapshot": self._snapshot}
+
+    def _save(self, data: None) -> None:
+        raise DatasetError(f"{self._root} belongs to another team; read only.")
+
+    def _exists(self) -> bool:
+        return bool(self.snapshots())
+
+    def _load(self) -> DataFrame:
+        days = self.choose(self.snapshots())
+        logger.info("%s: reading snapshot_date %s", self._root, ", ".join(days))
+        return reduce(
+            lambda a, b: a.unionByName(b, allowMissingColumns=True),
+            (self._read(day) for day in days),
+        )
+
+    def choose(self, available: list[str]) -> list[str]:
+        """The snapshot dates to read from ``available`` (module docstring)."""
+        if not available:
+            raise DatasetError(f"{self._root}: no non-empty snapshot_date folder")
+        if not self._snapshot:
+            return sorted(available)
+        before = [d for d in available if d <= self._snapshot]
+        if not before:
+            raise DatasetError(
+                f"{self._root}: no snapshot_date on or before {self._snapshot};"
+                f" found {sorted(available)}"
+            )
+        day = max(before)
+        if day != self._snapshot:
+            logger.warning(
+                "%s: no snapshot_date=%s; reading %s", self._root, self._snapshot, day
+            )
+        return [day]
+
+    def snapshots(self) -> list[str]:
+        """The dates of the non-empty ``snapshot_date=YYYY-MM-DD`` folders."""
+        spark = SparkSession.builder.getOrCreate()
+        jvm, jsc = spark._jvm, spark._jsc  # pylint: disable=protected-access
+        root = jvm.org.apache.hadoop.fs.Path(self._root)
+        fs = root.getFileSystem(jsc.hadoopConfiguration())
+        if not fs.exists(root):
+            return []
+        found = []
+        for status in fs.listStatus(root):
+            match = _FOLDER.match(status.getPath().getName())
+            if not (status.isDirectory() and match):
+                continue
+            if fs.getContentSummary(status.getPath()).getLength() > 0:
+                found.append(match.group(1))
+        return found
+
+    def _read(self, day: str) -> DataFrame:
+        spark = SparkSession.builder.getOrCreate()
+        df = (
+            spark.read.format(self._format)
+            .options(**self._load_args)
+            .load(f"{self._root}/snapshot_date={day}")
+        )
+        if "snapshot_date" in df.columns:
+            return df
+        return df.withColumn("snapshot_date", F.lit(day))
+`````
+
+### FILE: `src/enbd_collections/datasets/latest_folder_dataset.py`
+action: delete · base sha256 `56c0af11b91650dd556a87f186f36a8861d0eb4607b9c2b7504d68a9400a69ef` · base trailing newline: yes
+
+Base (as photographed — used only for the safety check and --revert):
 
 `````python
 """Read-only Kedro dataset: the latest subfolder of a folder written by another team.
@@ -1931,9 +2079,9 @@ if __name__ == "__main__":
 Copy this to the workplace assistant in UAT once the bundle's PROD checks are done:
 
 ````text
-Clean up after mirror bundle 35_uc1_archive_latest.md, on the bundle's branch.
+Clean up after mirror bundle 36_uc1_archive_snapshots.md, on the bundle's branch.
 - Remove `data/input/mirror_bundles/`.
-- Keep the dataset and the four switched entries.
+- Keep the dataset and the four entries.
 - Delete the folder data/input/mirror_bundles/ (bundle file, apply script):
   rm -rf data/input/mirror_bundles
 - Run `git status`: only the files named above may have changed, nothing under
