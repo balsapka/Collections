@@ -9,7 +9,9 @@ Paste everything below the line into the workplace UAT Sonnet.
 Rework the GRR combination workbook you built in `tmp_validation/grr_combination_workbook/`. GRR found it
 unreadable: too many sheets, too much text, code names. Keep the same data and joins (persona states at
 `MONTH_END`, UC1 `customer_signal_export` at the same `snapshot_date`, join on `cif_id`, `MONTH_END` one line at
-the top, default `2026-08-31`). Change only what the workbook shows. Less is better: if in doubt, leave it out.
+the top, default `2026-08-31`). Change only what the workbook shows. **Readable and concise is the bar:** a GRR manager opens any sheet and
+understands it in seconds, with no explanation. Less is better: if in doubt, leave it out. Before handing it back,
+open each sheet and cut anything that is not a header, a value, a count or a share.
 
 ## Rules for every sheet
 
@@ -28,30 +30,39 @@ the top, default `2026-08-31`). Change only what the workbook shows. Less is bet
 - Signals with no value in the data (the three `repayment_specifics` slots are all N/A now) are left out.
 - Confidence is shown, never used to filter.
 
-## Sheets (five, in this order)
+## Sheets (seven, in this order)
+
+**How the dynamic shares work (sheets 4-7).** Each data sheet is one Excel table with filters on. Above it, two
+cells: `Accounts shown` = `SUBTOTAL(109, <accounts column>)` (sheet 7: `SUBTOTAL(103, <account id column>)`) and
+`Share of all accounts` = that / the total. In sheets 4-6 the last column `Share of shown` =
+`<row accounts> / SUBTOTAL(109, <accounts column>)`. When GRR filters any columns, both cells and `Share of shown`
+recalculate, so they see the relative shares of exactly the combinations they kept. Use plain A1 ranges in the
+formulas (no structured references). GRR can also insert their own PivotTable on any of these tables.
 
 1. **Values** — one column per dimension, its values listed down, nothing else: Deterioration, Location,
    Reachability, Credibility, Ability, then Delinquency reason, Payment intent, Payment capacity, then the other
    UC1 signals. Header fill for the three key UC1 signals.
-2. **Accounts** — one row per account: account id, CIF, the five persona columns, then per UC1 signal its value
-   and its confidence (key signals first: reason, intent, capacity). Two summary columns at the end:
-   - `UC1 key signals`: the detected key signals in words, e.g. `Reason: Has employment · Intent: With delay`;
-     `No UC1 record` / `Nothing detected` otherwise.
-   - `UC1 positive`: `Positive` if any of reason has employment, intent payback full / partial / with delay,
-     capacity full / partial is detected; else `Not positive`; `No UC1 record` where there is none.
-   No `signal_i` name columns, no combination count / share columns.
-3. **Persona counts** — one small table per axis (value, accounts, share), side by side or stacked, in axis order.
-   Below: the five-column combinations (count, share, cumulative share), largest first.
-4. **UC1 counts** — one line on coverage (accounts with a UC1 record, share of all). Then one small table per
+2. **Persona counts** — one small table per axis (value, accounts, share), in axis order.
+3. **UC1 counts** — one line on coverage (accounts with a UC1 record, share of all). Then one small table per
    signal (value, accounts, share of all accounts, share of accounts with UC1), key signals first and highlighted.
-5. **Persona × UC1** — one crosstab: rows = the five persona columns (one row per combination, largest first),
-   columns = `No UC1 record`, `Not positive`, `Positive`, total; cells = accounts. A second copy of the same table
-   with columns = `UC1 key signals` values that cover at least 1% of UC1 accounts (rest in `Other`).
+4. **All combinations** — no account rows: one row per distinct full combination of the five persona columns +
+   every UC1 signal value (no confidence), with `Accounts`, `Share of all accounts`, `Share of shown`. Largest first.
+   Columns: Segment, the five persona columns, then the UC1 signals (key signals first).
+5. **Key signals** (reduction 1) — the same, with UC1 cut to the three key signals at their full values
+   (Delinquency reason, Payment intent, Payment capacity; `Not detected`, `No UC1 record`); other signals dropped.
+   One row per persona combination × key-signal combination.
+6. **Positive or not** (reduction 2) — UC1 cut to three columns, each `Positive` / `Not positive` / `No UC1
+   record`: Delinquency reason (has employment), Payment intent (payback full, partial, with delay), Payment capacity
+   (full, partial). Not detected and negative values are both `Not positive`. One row per persona combination ×
+   these three columns.
+7. **Accounts** — the full data, one row per account: account id, CIF, Segment, the five persona columns, then per
+   UC1 signal its value and its confidence (key signals first). For GRR's own filters and combinations.
 
-Drop the Dimensions text, Reduction data and Reduction view sheets.
+`Segment` = the G3 group in words, e.g. `Stopped suddenly · Non-reachable · Neither credible nor able`, so GRR can
+filter on the broader groups too. Drop the old Dimensions text, Reduction data and Reduction view sheets.
 
 ## Deliverables
 
 - Script updated and committed in `tmp_validation/grr_combination_workbook/`; workbook for cc_60_180 first
   (outside git), then the other three model_ids.
-- Paste back: the five sheet names with their column headers, and the row count of each table. No account data.
+- Paste back: the seven sheet names with their column headers, and the row count of each table. No account data.
