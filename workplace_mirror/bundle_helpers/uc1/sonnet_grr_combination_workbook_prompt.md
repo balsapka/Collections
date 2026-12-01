@@ -4,64 +4,63 @@ Paste everything below the line into the workplace UAT Sonnet.
 
 ---
 
-## This round (GRR liked v2; apply only these changes, everything else stays)
+## This round: stakeholder design (content stays; apply these, then run all four model_ids at `MONTH_END = "2026-09-30"`)
 
-A2 was fixed since v2 (bundle 34: reachability is back near the deck, cards 61-180 Reachable ~20% at 08-31, not
-40%). Rebuild from the current persona outputs.
+The content of round 3 is right; the look is not. GRR will open this in a meeting, so every sheet must look
+designed and read at a glance. Use `openpyxl` styling throughout (no charts needed; data bars are enough).
 
-1. Sheet names: `Persona counts` → `UC2`, `UC1 counts` → `UC1`.
-2. Deceased: Reachability is empty (not `Not applicable`); Deceased appears under Location only, in every sheet.
-3. UC1 tied values stay as UC1 gives them (`estimated_value` = `a|b`, shown `Lost employment / Has employment`):
-   it is UC1's own estimate (two levels scored equal). In `Positive or not` a tie is `Positive` only if every tied
-   level is positive.
-4. **No count cells at the top of any data sheet:** drop `Accounts shown` / `Share of all accounts`. Keep the
-   `Share of shown` column on the three combination sheets (per-row `SUBTOTAL`, so filters still give relative
-   shares). The high-level numbers move to the new `Overview` sheet.
-5. **New first sheet `Overview`** (the anchor when GRR opens the file), four short blocks, nothing else:
-   - One line: product and DPD range, month end, UC1 readings as of (e.g. `Cards 61-180 · 31 Aug 2026 · UC1
-     readings as of 31 Aug 2026`).
-   - **Key numbers** (measure, value): accounts; accounts with a UC1 record (count, share); segments occurring
-     (of possible); persona combinations occurring (of possible); persona + UC1 combinations occurring; rows on
-     `All combinations`, `Key signals`, `Positive or not`; persona combinations holding half / 80% of accounts;
-     persona combinations with fewer than 10 accounts (count, share of accounts in them); the same two for persona
-     + UC1 combinations.
-   - **Sheets**, one line each, exactly:
-     - `Waterfall`: how a few states sort the whole book into groups
-     - `Values`: every value each dimension can take
-     - `UC2`: accounts per value of each persona dimension
-     - `UC1`: UC1 coverage and accounts per value of each signal
-     - `All combinations`: every persona + UC1 combination that occurs, with its share
-     - `Key signals`: the same, with UC1 cut to reason, intent and capacity
-     - `Positive or not`: the same, with each key signal as positive or not
-     - `Accounts`: one row per account, for your own filters
-     - Tip: filter any column on the combination sheets; `Share of shown` recalculates for the rows you keep.
-   - **Why a waterfall**, five lines, numbers filled from the data:
-     1. `[X] persona combinations and [Y] persona + UC1 combinations occur: too many to set a strategy for each.`
-     2. `Half the accounts sit in [k] persona combinations; [m] hold fewer than 10 accounts each ([p]% of
-        accounts): too thin to measure.`
-     3. `[q]% of accounts have no UC1 record, so most combinations differ only in the persona.`
-     4. `Two questions sort the whole book into five groups (Waterfall): can we reach them, then what their
-        history or track record shows.`
-     5. `The finer combinations matter most inside the reachable groups ([r]% of accounts), where UC1 readings
-        are also most common ([s]% against [t]% elsewhere).`
-     If a number does not support a line, rewrite that line to say what the data shows; never force it.
-6. **New second sheet `Waterfall`**: one table, one row per step outcome, in this order:
+**Bug first:** `Share with a positive UC1 reading` is empty on `Waterfall` (rl_60_180, 2026-09-30). Fill it
+(any key signal `Positive`, as in `Positive or not`), share of the group's accounts.
 
-   | Step | Question | Answer | Group |
-   |---|---|---|---|
-   | 1 | Deceased? | Yes | Deceased |
-   | 2 | Can we reach them? (Reachability = Reachable) | No (Non-reachable or Unknown) | go to 3 |
-   | 3 | Shown they can cure? (Deterioration family curing now or cure history) | No | Not reachable · no cure history |
-   | 3 | | Yes | Not reachable · cure history |
-   | 2 | | Yes | go to 4 |
-   | 4 | Credible or able? (Credibility or Ability Moderate or High) | No | Reachable · neither credible nor able |
-   | 4 | | Yes | Reachable · credible or able |
+**One house style on every sheet**
+- Hide gridlines. Font Calibri 11 (body), dark grey text `#262626`.
+- Rows 1-2 of every sheet: title (bold 16, navy `#072447`) and one plain subtitle line (11, grey `#595959`) saying
+  what the sheet shows: take the sheet's line from the Overview guide. Row 3 empty; the content starts on row 4.
+- Every table: header row bold white on navy `#072447`, light banding `#F2F4F7` on every other row, thin borders
+  `#D9D9D9`, header height 30 with wrapped text, body rows 18. The same on every table in the file.
+- Numbers right-aligned, text left. Counts `#,##0`, shares `0.0%`. Columns sized to content (max 45, wrap beyond).
+- Share columns get a light-blue data bar (`#9DC3E6`, solid fill, 0 to 100%), so the size of each row is visible.
+- Freeze panes below the header (and right of the persona columns on the combination and Accounts sheets).
+- Tab colours: Overview and Waterfall navy, UC2 and UC1 teal `#2E75B6`, the three combination sheets grey
+  `#A6A6A6`, Accounts light grey `#D9D9D9`.
+- Page setup: landscape, fit to one page wide.
 
-   Columns after Group, on the five group rows: accounts, share, cumulative share, persona combinations in the
-   group, persona + UC1 combinations in the group, share with a UC1 record, share with a positive UC1 reading
-   (`Positive or not`: any key signal Positive). One line under the table: `The steps and their order are an
-   illustration for discussion.` Group names describe customers only: no actions, tiers or treatments.
-7. Sheet order: Overview, Waterfall, Values, UC2, UC1, All combinations, Key signals, Positive or not, Accounts.
+**Overview** (the first thing GRR sees), top to bottom, nothing else:
+1. Title: `Retail loans 61-180 · 30 Sep 2026` (product, DPD range, month end); subtitle: `Persona states (UC2) and
+   call readings (UC1) per account · UC1 as of 30 Sep 2026`.
+2. Four number tiles in one row (merged cells, light fill `#F2F4F7`, big number bold 22 navy, label 10 grey
+   under it): Accounts · With a UC1 record (share) · Segments (of possible) · Persona combinations (of possible).
+3. `Why a waterfall`: the five story lines, numbered, in one wide wrapped block (merged across the tile width),
+   key numbers in bold (rich text). Keep the rule: a line the data does not support is rewritten, never forced.
+4. `Key numbers` table (Measure · Count · Share), only: persona + UC1 combinations; persona combinations holding
+   half / 80% of accounts; persona combinations with fewer than 10 accounts (share of accounts in them); the same
+   for persona + UC1. The tile numbers are not repeated here.
+5. `Sheets` table (Sheet · What it shows · Rows): one row per sheet, with the row count of each table (this
+   replaces the three `Rows on …` lines). The filter tip as one grey line under it.
+
+**Waterfall**: replace the step table with two parts.
+1. A decision tree drawn in cells, one level per column, each node a filled box (merged cell, border) with its
+   name, accounts and share, thin connector cells between levels:
+   `All accounts` → `Deceased` | `Not deceased` → `Not reachable (non-reachable or unknown)` | `Reachable` →
+   (not reachable) `No cure history` | `Cure history`; (reachable) `Neither credible nor able` | `Credible or able`.
+   The five end groups get one colour each, reused in the table below.
+2. One table, one row per end group, in tree order: Group (cell in its colour) · Path (`Not deceased → not
+   reachable → no cure history`) · Accounts · Share (data bar) · Cumulative share · Persona combinations ·
+   Persona + UC1 combinations · With a UC1 record · Positive UC1 reading. No `go to` rows. The illustration line
+   under it in grey.
+
+**Values**: a merged group header above the columns, `Persona (UC2)` over the five persona columns and `Call
+readings (UC1)` over the signal columns; the three key signals' headers in teal instead of navy.
+
+**UC2 / UC1**: the small tables laid out in a grid (three per row, one empty column between), each with its axis
+or signal name as a bold label above it; on UC1 the coverage as one tile at the top; key signals first, their
+labels in teal.
+
+**Combination sheets and Accounts**: the house style; the persona columns header in navy, the UC1 columns header
+in teal, so the two blocks are visible; `Share of shown` keeps its formula and gets the data bar too.
+
+When done, open every sheet and check: nothing overlaps, no `####`, no default-styled table, no stray helper
+column visible, every sheet starts with its title.
 
 ## Goal
 
@@ -84,8 +83,8 @@ open each sheet and cut anything that is not a header, a value, a count or a sha
   (`Payment intent`, `Payment intent confidence`), no underscores.
 - **Value order:** Deterioration by family (curing now, cure history, stopped suddenly, never paid, unknown);
   Location, Reachability, Credibility, Ability as listed above; UC1 levels as in the UC1 guide, Not detected last.
-- **Format:** shares as `0.0%`, counts with thousands separators, bold header row, frozen header, filters on,
-  columns sized to content. No notes, definitions, policy text or theoretical counts anywhere except `Overview`.
+- **Format:** the house style above. Besides each sheet's title and subtitle, no notes, definitions, policy
+  text or theoretical counts anywhere except `Overview`.
 - Signals with no value in the data (the three `repayment_specifics` slots are all N/A now) are left out.
 - Confidence is shown, never used to filter.
 
@@ -120,7 +119,7 @@ filter on the broader groups too. Drop the old Dimensions text, Reduction data a
 
 ## Deliverables
 
-- Script updated and committed in `tmp_validation/grr_combination_workbook/`; workbook for cc_60_180 first
-  (outside git), then the other three model_ids.
-- Paste back: the nine sheet names with their column headers and row counts, the `Overview` sheet's text in full
-  and the `Waterfall` table (aggregates only, no account data).
+- Script updated and committed in `tmp_validation/grr_combination_workbook/`; workbook for each of the four
+  model_ids at `MONTH_END = "2026-09-30"` (outside git).
+- Paste back: the nine sheet names with their row counts, the `Overview` text in full and the `Waterfall` table
+  for each model_id (aggregates only, no account data). The user will photograph the sheets to check the look.
