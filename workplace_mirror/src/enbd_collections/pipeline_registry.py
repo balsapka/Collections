@@ -89,6 +89,7 @@ from enbd_collections.pipelines.crx_persona import (
 )
 from enbd_collections.pipelines.crx_persona import obs_base as crx_obs_base
 from enbd_collections.pipelines.crx_persona import master as crx_master
+from enbd_collections.pipelines.crx_persona import b34_check  # TEMPORARY
 
 from enbd_collections.pipelines.crx_persona import (
     cc_a3_payment_credibility as crx_cc_a3_payment_credibility,
@@ -260,6 +261,11 @@ def register_pipelines() -> dict[str, Pipeline]:
         "cc_180_plus.persona_e2e": crx_master.create_cc_180_plus_pipeline(),
         "rl_60_180.persona_e2e": crx_master.create_rl_60_180_pipeline(),
         "rl_180_plus.persona_e2e": crx_master.create_rl_180_plus_pipeline(),
+        # TEMPORARY (bundle 34): removed by the cleanup
+        "crx_cc_b34_snapshot": b34_check.create_snapshot_pipeline("cc"),
+        "crx_rl_b34_snapshot": b34_check.create_snapshot_pipeline("rl"),
+        "crx_cc_b34_compare": b34_check.create_compare_pipeline("cc"),
+        "crx_rl_b34_compare": b34_check.create_compare_pipeline("rl"),
         # -- Digital login (OMB) --------------------------------------------
         "digital_login": dl.create_pipeline(),
         "location_features": location_features.create_pipeline(),

@@ -1,0 +1,4 @@
+- Remove `src/enbd_collections/pipelines/crx_persona/b34_check.py`, `conf/base/catalog/catalog_tmp_b34_check.yml`, and from `pipeline_registry.py` the `b34_check` import and the four `crx_*_b34_*` entries.
+- HDFS, for each model_id that ran the check: `hdfs dfs -rm -r <hdfs_path>/<model_id>/<persona folder>/b34_check` (path from `catalog_tmp_b34_check.yml`).
+- Remove `data/input/mirror_bundles/`.
+- Keep the staging fix and the A2 guard.
