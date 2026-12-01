@@ -468,13 +468,13 @@ crx_rl_a3_payments:
     mode: overwrite
 
 # ── UC1 stated block (stated ability A5, stated intent A6, dispute / request flags) ──
-# UC1's outputs, read as they are from the shared file store (read only; written by the
-# UC1 team, never by us). No model_id in the path: one store for all model_ids.
-# The pipeline reads the customer table and the call metadata.
+# UC1's outputs, read as they are (read only; written by the UC1 team, never by us). No
+# model_id in the path: one store for all model_ids. The pipeline reads the customer table
+# and the call metadata. The customer table comes from the UC1 team's own archive (latest
+# run folder, LatestFolderDataset: it cannot write); the shared copy is not kept current.
 crx_uc1_customer_signal_export:
-  type: spark.SparkDataset
-  file_format: parquet
-  filepath: "${_project.hdfs_path}/${globals:shared_id}/${globals:folders.feat}/file_store/current/outputs/timelines/customer_signal_export"
+  type: enbd_collections.datasets.latest_folder_dataset.LatestFolderDataset
+  filepath: "hdfs://cdpprod/ai_data/sandpit_aacoe/ai_adv/risk_collections/risk_collections/dev/UC1/file_store/current/outputs/timelines/archive/customer_signal_export"
 
 crx_uc1_metadata:
   type: spark.SparkDataset

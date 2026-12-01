@@ -1,0 +1,2 @@
+- Remove `data/input/mirror_bundles/`.
+- Keep the dataset and the four switched entries.
