@@ -42,6 +42,8 @@ A lift of 3-5 points in the share who paid is visible from the launch month alon
 
 ## Keeping the result clean
 
+- Each draw is checked on the key drivers of payment (past payments, balance, reachability) before it is applied.
+  If the two groups do not match within a limit set in advance, the draw is redone.
 - Nobody changes groups during the pilot, and collectors do not see which group a customer is in.
 - Each month we check that customers got the allocation of their group.
 - Anything else that changes in the same months applies to both groups alike.
