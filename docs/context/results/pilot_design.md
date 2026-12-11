@@ -16,8 +16,9 @@ Do customers allocated by the new segments pay more than customers allocated as 
   has exactly 20% held back.
 - **Fixed for the pilot:** customers keep their group, also if they leave 61-180 and come back. All of a customer's
   accounts are in the same group.
-- **Flagged before the draw:** customers whose action would be the same under both strategies. The main result is read
-  on the others, the ones whose action changes, because only they can show a difference.
+- **Flagged before the draw:** customers whose segment sends them to the team that already works them today (in-house
+  or agency, read from DCORE at the month end). The main result is read on the others, the ones whose team changes,
+  because only they can show a difference.
 - **Size:** about 18,100 customers at launch, then about 4,250 new customers a month. That is about 3,600 held back at
   launch and about 5,300 after the three monthly intakes.
 
@@ -104,7 +105,7 @@ affect both groups equally. Held-back customers get today's treatment, so nobody
 4. **Agency margin:** how large a drop is acceptable. The test can rule out about 1.6-1.9 points in the share who paid.
    Money for agency strategies is shown before and after agency fees.
 5. **Running agency placements and stabilized plans:** stay on them in both groups until they end (proposed).
-6. **Today's allocation rule by days past due:** needed to flag whose action changes.
+6. **Today's team per account:** in-house or agency from DCORE at each month end, to flag whose team changes.
 7. **Stop rule:** the pilot can be stopped at the first read only if the shared group pays clearly less.
 
 *Figures: July-August 2026, cards 61-180, GRR's current segments. The final segments will move them slightly; the
