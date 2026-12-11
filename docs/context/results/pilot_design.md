@@ -1,136 +1,111 @@
-# Persona pilot: methodology and holdback selection (A/B test)
+# Persona pilot: design
 
-Draft 2026-12-11, cards 61-180 (loans follow the same design once sized). GRR has not yet confirmed the measure,
-the lift or the holdback share; the numbers below are the working proposal. Sizing source:
-`workplace_mirror/bundle_helpers/pilot/pilot_recovery_sizing_summary_cc_60_180.md` (PROD, Jul + Aug 2026 cohorts).
+*Draft, December 2026 · credit cards 61-180 days past due · loans follow the same design*
 
-## 1. Question
+## The question
 
-Does allocating 61-180 customers by GRR's segments (S1-S8) recover more than today's DPD-based allocation?
+Do customers allocated by the new segments pay more than customers allocated as today (by days past due)?
 
-- **Shared (A):** the customer gets the action of their segment (Route, Agency or Agency dedicated).
-- **Held back (B):** the customer stays on today's DPD-based allocation (BAU).
+## How customers are chosen
 
-One test, overall. Segments are not tested one by one.
+- **Who:** every customer with a card 61-180 days past due at the month end. Deceased customers stay as today.
+- **Two groups:** each customer is assigned once, by random draw, in their first pilot month:
+    - **80% shared:** worked by their segment's strategy;
+    - **20% held back:** worked exactly as today.
+- **Same mix in both groups:** the draw is done separately within each segment × days-past-due band, so every band
+  has exactly 20% held back.
+- **Fixed for the pilot:** customers keep their group, also if they leave 61-180 and come back. All of a customer's
+  accounts are in the same group.
+- **Flagged before the draw:** customers whose action would be the same under both strategies. The main result is read
+  on the others, the ones whose action changes, because only they can show a difference.
+- **Size:** about 18,100 customers at launch, then about 4,250 new customers a month. That is about 3,600 held back at
+  launch and about 5,300 after the three monthly intakes.
 
-## 2. Who is in the pilot
+## What we measure
 
-- Every customer (CIF) with at least one card account 61-180 DPD at the month end, covered by a segment.
-- Out: deceased (S1, BAU in both arms) and the ~0.3% not covered by any segment.
-- About 18,100 customers at launch (the whole book), then about 4,250 new customers a month.
+| | Measure |
+|---|---|
+| **Main result** | Money collected per customer in the 3 months after entry. Each customer's total is capped at AED 9,000, so a few large settlements cannot decide the result |
+| **Check** | Share of customers who paid |
+| **Monthly view** | Recovery ratio: money collected ÷ balance outstanding |
+| **By strategy** | Route by reachability, agency and dedicated agency, each compared on its own |
 
-## 3. Holdback selection
+Route by reachability should **collect more**. The agency strategies free collector time, so the test there is that
+recovery **does not drop** by more than an agreed margin.
 
-1. **Unit:** the customer (CIF). All of a customer's accounts get the same arm (one decision per customer).
-2. **When:** once, at the customer's first month in the pilot. The arm is kept for the whole pilot, also if the
-   customer leaves 61-180 and comes back. Customers already in 61-180 at launch are assigned in the launch month.
-3. **Strata:** segment at assignment (S2-S8) × DPD band (61-90, 91-120, 121-150, 151-180) × **action changes** (yes /
-   no: whether the segment action differs from what BAU would do with this customer this month; both rules are known
-   before the draw). At most 56 strata. Everything else is checked for balance (step 6), not stratified on.
-4. **Draw:** in each stratum, sort customers by `hash(cif_id + salt)` and put the first 20% (rounded) in the holdback.
-   The salt is fixed once, stored with the pilot files and not shared with collectors. The draw is reproducible and
-   auditable, and gives exactly 20% in every stratum.
-   *Why only these:* see section 11. When loans join, product (card / loan) becomes a further stratum.
-5. **Share:** 20% held back, 80% shared (to be confirmed with GRR).
-6. **Balance check at launch** (and for each monthly intake): compare the arms on DPD band, balance, payments in the
-   6 months before entry, A1-A4 states, reachability, collection group before assignment, product holdings, tenure,
-   nationality (analysis only, never allocation; Compliance to confirm). Flag any standardised difference above 0.1.
-   A failed check is reported, not redrawn.
-7. **Monthly file:** one row per CIF / account: assignment month, segment, stratum, arm, intended action. This is what
-   DCORE / the strategy team receives.
+## What it can show
 
-## 4. Measures (fixed before launch)
+Smallest lift the pilot can reliably detect, with 20% held back:
 
-- **Main population:** customers whose action changes (stratum flag, fixed before the draw). Where the segment
-  action equals BAU the true effect is zero by construction; those customers only add noise. The effect on everyone
-  randomised (= main effect × share that changes) is reported next to it as the book-level result.
-- **Main:** money collected per customer in the 3 months after assignment, each payment capped at 9,000 (the p99 in
-  the sizing run; the cap is fixed now and not changed later).
-- **Check:** % of customers who paid in the 3 months (the existing meaningful-payment flag).
-- **GRR view:** recovery ratio (collected / principal outstanding at assignment), monthly, capped and uncapped.
-  Reported every month; the uncapped ratio is shown, not tested (too noisy at this size).
-- **By action group (3 comparisons):** Route (S2-S4), Agency (S5, S7), Agency dedicated (S6, S8), on % paid and capped
-  amount. For the two agency groups the question is "no worse, at lower cost" (pass if % paid falls by less than a
-  margin agreed with GRR, e.g. 1 point), for Route "more".
-- Segment-level and persona × UC1 cell results: shown as figures, not tested.
+| | Today | Launch only | All three intakes |
+|---|---:|---:|---:|
+| Money collected (capped), all customers | AED 468 | +16% | +13% |
+| Share who paid, all customers | 15.8% | +1.9 points | +1.6 points |
+| Share who paid, route by reachability | 27% | | +3.0 points |
+| Agency: largest drop the test can rule out | 6.7% | | 1.6 points |
+| Dedicated agency: largest drop the test can rule out | 6.5% | | 1.9 points |
 
-## 5. What it can detect (20% holdback, 80% power, 5% two-sided)
+- A lift of 3-5 points in the share who paid is visible from the launch customers alone.
+- If only half the customers change action, the detectable lift on them is about 1.4 times these figures.
+- With 10% held back instead of 20%, the figures are about a third larger.
+- The recovery ratio is reported every month but is not the test: a few large payments swing it too much.
 
-| Measure | At launch (~3,600 held back) | After 3 months of intake (~6,200) |
-|---|---:|---:|
-| Capped amount, overall | +16% | +12% |
-| Recovery ratio uncapped, overall | +25% | +20% |
-| % paid, overall (base 15.8%) | +1.9 points | +1.5 points |
-| % paid, Route (base 27%) | +3.6 points | +2.8 points |
-| % paid, Agency (base 6.7%) | +2.1 points | +1.6 points |
-| % paid, Agency dedicated (base 6.5%) | +2.6 points | +2.0 points |
+## Timeline
 
-Figures are for everyone randomised; the main population (action changes) is smaller but carries the full effect, so the net is better whenever fewer than about half the customers keep today's action. Regression adjustment (step 6 covariates) usually narrows these by 10-30%. GRR's target of 3-5 points overall on % paid
-is covered from launch.
+- **Launch:** scored on the December month end, allocation from January. Three monthly intakes (December, January and
+  February month ends).
+- **First read (launch customers):** once March payments are in.
+- **Main read:** once May payments are in, three months after the last intake.
 
-## 6. Analysis
+## Rules that keep the result clean
 
-- By assigned arm (intention to treat), whatever DCORE actually did.
-- Each monthly intake is a cohort with its own 3-month window; cohorts are pooled with a cohort term.
-- Regression adjustment on the step 6 covariates; standard errors by customer.
-- GRR's monthly recovery view: customer-month outcomes, clustered by customer.
+1. The segment rules are frozen for the pilot.
+2. The collector does not see which group a customer is in. There are no manual moves between groups.
+3. Legal, hardship, complaint and fraud handling stay the same in both groups.
+4. Every customer is followed for 3 months wherever they go: cured, past 180 or written off.
+5. Each month we check that every customer received their intended allocation. Without this, a null result cannot
+   be read.
+6. We track attempts per customer in each group. If time freed by agency moves goes to held-back customers, today's
+   approach looks better than it is.
+7. Any other change in the same months (for example a collector card) is applied the same way to both groups.
+8. The plan is fixed before launch: main result, cap, duration and comparisons. The result is read by group as
+   drawn.
 
-## 7. Running checks
+Because both groups run in the same months, seasonal effects such as Ramadan (about 8 February to 9 March 2027)
+affect both groups equally. Held-back customers get today's treatment, so nobody is treated worse than now.
 
-- **Delivery:** each month, the share of shared customers whose DCORE allocation matches their segment action, and of
-  held-back customers who stayed on BAU. A null result with low delivery cannot be read as "segments do not work".
-- **Spillover:** the same collectors work both arms; log arm per account and report it. This biases toward no effect.
-- **Stabilized on running plans:** keep the running agency or restructure plan in both arms (GRR to confirm).
+## Why the draw uses only segment and days past due
 
-## 8. Timeline
-
-Launch on the December month end (January allocation); intake monthly; first read of the launch cohort once March
-payments are in (3 months), main read after 3 monthly intakes. The ~1% random holdout at 180+ is separate and must be
-in place from the first deployment.
-
-## 9. To agree with GRR before launch
-
-1. Main measure (capped amount proposed) and the cap; recovery ratio as the reported view.
-2. Holdback share (20% proposed) and duration (3 monthly intakes proposed).
-3. Allocation only, or allocation plus the framework's offers / discounts.
-4. Pass margin for the agency groups ("no worse than").
-5. Stabilized accounts on running plans.
-6. Today's DPD-based allocation rule (from DCORE operations), needed to flag whose action changes.
-
-## 10. What gives the pilot the best chance to show a real effect
-
-In order of impact; none of these bends the result, they stop a real effect from being lost.
-
-1. **Measure where the action changes** (section 4). If half the customers get the same action as today, an
-   everyone-in analysis halves the effect and needs four times the sample. First PROD count needed: share of
-   customers per segment and DPD band whose action changes (needs today's DPD allocation rule from DCORE operations).
-2. **Make sure the allocation is actually delivered** (section 7). The most common cause of "no effect" in a
-   collections pilot is that the new allocation was only partly applied. Check delivery weekly in the first month,
-   name an operations owner, and fix gaps before the first intake closes.
-3. **Watch collector capacity.** Moving shared customers to an agency frees in-house collectors, who then have more
-   time for held-back customers. That makes BAU look better than it is. Report attempts per customer by arm each
-   month; if held-back customers get clearly more attention than before the pilot, raise it with GRR.
-4. **A stable main measure:** capped amount (or % paid), not the uncapped ratio, which a few settlements can swing.
-5. **Adjust for what we know at entry** (payments in the 6 months before, balance, DPD): narrows the result by
-   10-30% at no cost.
-6. **Fix the plan before launch:** one main measure, one main population, the cap, the duration, the three action-group
-   comparisons. A plan written in advance is what makes a positive result believable to GRR; results chosen after
-   the fact would be dismissed.
-7. **Enough time:** three monthly intakes, each read after 3 months.
-
-## 11. Answers to the team's concerns about random sampling
-
-This is not simple random sampling: it is stratified randomisation by customer.
+- **A random draw already balances every feature**, including what we cannot measure. Splitting the draw by more
+  features adds no protection against bias, only some precision.
+- **Segment and days past due are two of the strongest drivers of payment.** The share who paid runs from 5% to 41%
+  across segments and from 23% to 4.5% across days-past-due bands. They are also how GRR will read the results.
+- **Other features would make the groups too small.** Each added feature doubles or triples the number of groups.
+  Recency of the last call, product holdings, tenure, current account balance and nationality are instead used to
+  check that both groups match and to adjust the result. This gives the same precision without splitting.
+- **Some features cannot be used to draw.** Call-transcript signals and bureau data are missing for most customers.
+  Nationality must never drive allocation. The collection group after the draw is part of what is being tested.
 
 | Concern | Answer |
 |---|---|
-| Selecting on the intervention alone is risky | We do not compare customers who got a treatment with those who did not (that would be confounded, and is the weakness of every backtest under today's allocation). We decide the treatment by a random draw, which cuts every link between customer features and the arm, measured or not. |
-| Base rates are very uneven across groups | Handled by the strata: every segment × DPD band gets exactly 20% held back, so both arms have the same mix by construction. Uneven base rates matter for power, which section 5 sizes per group. |
-| Collection group is a confounder | Before assignment: balanced by the draw, checked and adjusted for. After assignment it is part of the treatment (the framework moves customers between in-house and agency); adjusting for it would remove the effect we want to measure. |
-| UC1 signal rates are confounders | A confounder must drive both the arm and the outcome. UC1 does not decide the arm (the draw does), so it cannot confound. It may change the size of the effect: recent reading yes / no is a planned subgroup, reported, not a stratum (about 7% of customers have one). |
-| Recency changes the effect size | Agreed: that is an effect modifier, not a confounder. Same planned subgroup as above; read as directional given its size. |
-| KYC / nationality matter for collection | Balance check and adjustment covariate. Never a stratum or an allocation rule (conduct and fairness; Compliance to confirm). |
-| Sample per persona (one draw per persona) | That is what stratifying does: the draw is done inside each segment and DPD band. Twenty personas × DPD bands would leave most cells with a handful of customers a month. The segment is the level GRR acts on. |
-| Add more dimensions (last transcript date, signal confidence, CASA, holdings, tenure) | All go into the balance check and the analysis adjustment. Stratifying adds precision only in proportion to how much a feature explains beyond segment and DPD (typically 1-2% for these), while each one multiplies the strata (28 → 168 with UC1 recency and three tenure bands). Adjustment gets the same precision without splitting. UC1 and bureau fields are missing for most customers, so they cannot define strata. UC1 confidence is never used to split or filter. |
-| Chance imbalance could still happen | Overall it is negligible: with ~3,600 vs ~14,500 customers, a standardised difference above 0.1 on any feature is more than 5 standard errors away. In the smallest segments it is not (S5 at launch: ~130 vs ~520, about a 1 in 3 chance per feature), which is why segment results are figures, adjusted, and not tests. |
-| "No significant effect because the pilot was built wrong" | The shared worry. Section 10 lists what guards against it; the biggest are measuring where the action changes and checking delivery, not more strata. |
+| Base rates differ a lot between groups | Every segment and days-past-due band has exactly 20% held back, so both groups have the same mix. |
+| Collection group, call signals or nationality could bias the result | They do not decide who is held back; the draw does. We check both groups match on them and adjust for them. |
+| Recent call information may change the effect | Agreed. Customers with and without a recent call are compared as a planned subgroup. |
+| One sample per persona | The draw is already done within each segment. Per persona, most groups would hold only a handful of customers. |
+| Chance imbalance | Negligible overall at this size. In the smallest segments it is possible, so segment results are shown as figures, not tests. |
+| Pilot finds nothing because it was built wrong | The guards are reading the result where the action changes and checking the allocation was applied. More draw features would not help. |
+
+## To agree before launch
+
+1. **Main result:** capped money collected (proposed). The recovery ratio is the monthly view.
+2. **Holdback:** 20% for three monthly intakes (proposed).
+3. **What changes:** allocation only, or allocation plus the segment's offers and discounts. If offers are included,
+   money is shown together with the discounts given.
+4. **Agency margin:** how large a drop is acceptable. The test can rule out about 1.6-1.9 points in the share who paid.
+   Money for agency strategies is shown before and after agency fees.
+5. **Running agency placements and stabilized plans:** stay on them in both groups until they end (proposed).
+6. **Today's allocation rule by days past due:** needed to flag whose action changes.
+7. **Stop rule:** the pilot can be stopped at the first read only if the shared group pays clearly less.
+
+*Figures: July-August 2026, cards 61-180, GRR's current segments. The final segments will move them slightly; the
+design does not depend on the exact segment list.*
