@@ -29,6 +29,15 @@ One test, overall. Segments are not tested one by one.
 4. **Draw:** in each stratum, sort customers by `hash(cif_id + salt)` and put the first 20% (rounded) in the holdback.
    The salt is fixed once, stored with the pilot files and not shared with collectors. The draw is reproducible and
    auditable, and gives exactly 20% in every stratum.
+   *Why only these two:* random assignment already balances every feature on average, measured or not. Strata only
+   add precision for features that strongly drive the outcome, and only while each stratum stays large. Segment and
+   DPD band are the two strongest drivers (% paid 5-41% across segments, 23% at 61-90 down to 4.5% at 151-180) and the
+   lines GRR reads results by. Each extra feature multiplies the strata (28 → 168 with UC1 recency and three tenure
+   bands), leaving many with only a handful of customers a month, where the 20% split rounds unevenly and adds
+   nothing. The other features give the same precision as adjustment covariates in the analysis (section 6), without
+   splitting the sample. UC1 and bureau fields are missing for most customers, nationality must not drive allocation,
+   and the collection group after assignment is part of the treatment, so none of these can be strata. When loans
+   join, product (card / loan) becomes a third stratum.
 5. **Share:** 20% held back, 80% shared (to be confirmed with GRR).
 6. **Balance check at launch** (and for each monthly intake): compare the arms on DPD band, balance, payments in the
    6 months before entry, A1-A4 states, reachability, collection group before assignment, product holdings, tenure,
