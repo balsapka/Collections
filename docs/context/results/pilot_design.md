@@ -19,8 +19,8 @@ July-October 2026. Sections 1-7 are the design; the appendices hold the method a
 ## 1. Who is in
 
 Every customer with a persona at 61-180 days past due at the month end. Left out before the draw, because their
-handling cannot change: deceased customers, loans in legal, cards already written off, and customers on a running
-restructure or settlement plan (about 4 % of card customers by October, under 1 % of loan customers).
+handling cannot change: deceased customers, loans in legal, and customers on a running restructure or settlement
+plan (about 4 % of card customers by October, under 1 % of loan customers).
 
 ## 2. How customers are split
 
@@ -35,8 +35,8 @@ restructure or settlement plan (about 4 % of card customers by October, under 1 
 ## 3. What we measure
 
 - **Resolution rate (main).** The share of outstanding principal whose account, at the month end after the draw, is
-  in the same or a better bucket, or was closed by full payment or settlement. Written off, moved to legal or a
-  worse bucket: not resolved.
+  in the same or a better bucket, or was closed by full payment or settlement. Written off (any write-off recorded by
+  then, whatever its date), moved to legal or a worse bucket: not resolved.
 - Each customer is read once, at the month end after their draw, in the group they were drawn into.
 - **Money guard.** Money collected per customer in the 3 months after the draw, capped at the top 1 % of each
   product (cards AED 9,000, loans AED 37,000), must not be lower in the persona group.
@@ -104,7 +104,7 @@ Readout layout (illustrative values):
 |:--|:--|:--|
 | Levels at which results are read | GRR | Overall per product; card personas and bands as estimates |
 | Smallest uplift worth rolling out | GRR | Compared with section 4 |
-| Exclusions (legal, written off, running plans) | GRR | Left out before the draw |
+| Exclusions (deceased, loans in legal, running plans) | GRR | Left out before the draw |
 | Cap on money per customer | GRR | Top 1 % per product: cards AED 9,000, loans AED 37,000 |
 | Request and dispute customers | GRR | Worked by yield persona; any later special handling in the persona group only, from a recorded date |
 | Monthly allocation file; held-back customers on today's allocation | GRR / Collections | |
@@ -145,8 +145,9 @@ Readout layout (illustrative values):
 
 ### A3. The measure
 
-- **Exits at T+1**, in order: written off, legal, restructured, settled, closed paid, then the bucket. Card data
-  holds no closures or settlements (a cured card stays open), so cards resolve through the bucket only.
+- **Exits at T+1**, in order: written off, legal, restructured, settled, closed paid, then the bucket. A write-off recorded by
+  T+1 counts even if dated before the draw (the spine cannot see it at the draw). Card data holds no closures or
+  settlements (a cured card stays open), so cards resolve through the bucket only.
 - **Read once:** after the first month, who is still at 61-180 depends on the group, so re-reading survivors would
   no longer be a random comparison. The launch group's 3-month read counts everyone, including those who left.
 - **Intention to treat:** everyone counts in the group drawn into.
@@ -193,7 +194,7 @@ No uplift on average, chance results at or below 5 %, ranges right or slightly c
 | Balance on UC1 evidence? | Every eligible customer is in, so evidence shares match the rollout. UC1 feeds the persona's ability part; the flags are in the balance check. |
 | Compute the recommended action for everyone and draw within it? | Yes: the persona is computed for everyone, hidden from collectors, and the draw is within it. |
 | Does the share whose action changes set the pilot size? | Every eligible customer is already in, so it sets the uplift to expect. Team change is in the balance check. |
-| Leave out customers whose action cannot change? | Yes: deceased, legal, written off, running plans. Customers whose new action matches today's stay in, as after rollout. |
+| Leave out customers whose action cannot change? | Yes: deceased, loans in legal, running plans. Customers whose new action matches today's stay in, as after rollout. |
 | Draw within collector? | No. The draw spreads collectors across both groups; the collector group is checked. |
 | Is the group fixed? | Yes, for the whole pilot, including after leaving 61-180 and coming back. |
 
