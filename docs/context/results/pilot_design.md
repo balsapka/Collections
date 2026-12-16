@@ -91,7 +91,7 @@ included. Results are reported monthly; the decision is taken only at the planne
 
 Readout layout (illustrative values):
 
-| | Persona strategy | Today's allocation | Difference | 95 % range | Reading |
+| | Persona strategy | Held back (today's allocation) | Difference | 95 % range | Reading |
 |:--|--:|--:|--:|:--|:--|
 | Cards, resolution | 13.6 % | 11.8 % | +1.8 pts | +0.6 to +3.0 | uplift |
 | Cards, money per customer | AED 446 | AED 436 | +AED 10 | -37 to +57 | not lower |
