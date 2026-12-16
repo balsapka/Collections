@@ -7,7 +7,7 @@
 <table class="sum">
 <tr><td class="k">Question</td><td>Does allocating by persona resolve more delinquent balance than today's allocation by days-past-due bucket, without collecting less?</td></tr>
 <tr><td class="k">Design</td><td>Random draw per customer: 80 % persona strategy, 20 % today's allocation. All of a customer's accounts share one group for the whole pilot.</td></tr>
-<tr><td class="k">Main measure</td><td>Resolution rate one month after the draw (T+1), agreed with GRR</td></tr>
+<tr><td class="k">Main measure</td><td>Resolution rate one month after the draw (T+1)</td></tr>
 <tr><td class="k">Guard</td><td>Money collected must not fall</td></tr>
 <tr><td class="k">Detectable</td><td>Cards +1.6 pts on 11.9 %. Loans +6.0 pts on 19.5 %</td></tr>
 <tr><td class="k">Timing</td><td>Cards start in January, decision in April. Loans start in February, decision in May</td></tr>
@@ -32,7 +32,8 @@ An excluded customer enters the draw in the first month they qualify.
 - A draw is used only if the two groups match on the characteristics in Appendix A2. Otherwise it is repeated with
   the next code word.
 - Groups stay fixed for the whole pilot and are hidden from collectors.
-- Request and dispute customers follow their yield persona; their flags are recorded at the draw.
+- Request and dispute customers follow their yield persona; their flags are recorded at the draw. Any special
+  handling added later applies to the persona group only, from a recorded date.
 
 ## 3. What is measured
 
@@ -97,17 +98,6 @@ Readout layout (illustrative values):
 | Cards, money per customer | AED 446 | AED 436 | +AED 10 | -37 to +57 | not lower |
 | Loans, resolution | 20.0 % | 19.4 % | +0.6 pts | -3.7 to +4.9 | not clear |
 
-## 7. To agree with GRR before launch
-
-| Item | Proposed |
-|:--|:--|
-| Level of the decision | Overall rate per product; bands as estimates; loans as a direction |
-| Smallest uplift worth rolling out | Set against section 4 |
-| Exclusions | Deceased, loans in legal, running plans (plan types decoded with DCORE) |
-| Money cap | AED 9,000 for cards, AED 37,000 for loans (top 1 %) |
-| Request and dispute | Yield persona; any special handling added later applies to the persona group only, from a recorded date |
-| Allocation file and register | Held-back customers stay on today's allocation; code word and register fixed before the first file |
-
 ---
 
 ## Appendix A. Method
@@ -133,7 +123,7 @@ this before the file goes out.
 | Checked | Why |
 |:--|:--|
 | Persona parts: deterioration, location, reachability, payment credibility, ability | They decide the strategy's action |
-| Request and dispute flags | GRR may give them their own handling later |
+| Request and dispute flags | May get their own handling later |
 | Resolved last month, amount paid in the draw month, open promise | The strongest predictors of resolution |
 | DCORE collector group at the draw | Who works the account today |
 
