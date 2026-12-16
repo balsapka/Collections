@@ -43,6 +43,8 @@ reports that GRR gives request and dispute customers their own handling within e
 of the strategy it can only apply to the test group, and then these customers need their own cells so both groups hold
 the same share. Fix: cells = product x persona x handling (standard / request / dispute) x DPD band.
 
+**H5. The balance characteristics were chosen on today's outcomes only.** Request, dispute and the ~100 design-study features were left out because they do not separate resolution under today's handling. Under the strategy they can: request and dispute get their own handling, location / reachability / team change decide in-house or agency. A chance gap on a characteristic the strategy acts on biases the uplift even if it predicts nothing today. Fix: gate the draw on what predicts resolution today and on what decides the action (cells for persona, handling, band; check for the axes, team change vs today, plus the current set); show the ~100 others in a launch balance table without re-draw; fit the adjustment separately per group (group x covariate), so it stays unbiased when the effect differs by customer.
+
 **M5. Subgroup reads must use the draw-time labels.** Persona and DPD band move with the strategy (credibility moves
 with promises kept, bands with payments). Persona and band results must use the labels at the draw.
 

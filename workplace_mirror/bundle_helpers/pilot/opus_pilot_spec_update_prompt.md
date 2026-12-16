@@ -32,11 +32,16 @@ the spec, change the spec text to the fact and list it in the summary.
    customer, net of waivers / discounts where DCORE records them with a date (else gross, and say so). Guard met when
    the 95 % range of the difference is not wholly below zero.
 5. **Cells** = product x persona x handling (standard / request / dispute) x DPD band, lead account.
-6. **Balance check:** current 9 characteristics + number of accounts at 61-180 (1 / 2+) + UC1 reading on file. Limit
+6. **Balance check** gates on two kinds of characteristic: what predicts resolution today, and what the strategy uses
+   to choose the action (a characteristic with no effect under today's handling can matter under the new one; request
+   / dispute are the clear case, left out only because the backtest showed no difference under BAU). Set = current 9
+   + team change vs today (persona team vs DCORE team at the draw) + number of accounts at 61-180 (1 / 2+) + UC1
+   reading on file; persona, handling and band are exact through the cells. The ~100 design-study features go in a
+   launch balance table, no re-draw. Adjustment fitted with group x covariate terms (separately per group). Limit
    per comparison = max(0.1, 2.6 x standard error of the gap). Loans check over the whole loans group, card-drawn
    customers included.
 7. **Exclusions before the draw:** deceased, loans in legal, running restructure / settlement plan at the month end.
-8. **Subgroups** (persona, cards band) use the labels at the draw.
+8. **Subgroups** (persona, request / dispute handling, team change, cards band) use the labels at the draw.
 9. **Monthly checks** add: delivery (share of each group placed as intended, team / agency, DCORE), accounts per
    collector and per agency by group, UC1 reading volume by group. Monthly reads are tracking; the decision is taken at
    the planned read.
@@ -67,7 +72,8 @@ outputs:
   launch group at 3 months: average uplift, false-signal rate, range / spread ratio;
 - smallest detectable uplift, adjusted: launch month, three intakes (overall, persona, cards band), loans six intakes,
   loans account-weighted; and for the money guard;
-- first-code-word pass rates (F7) and the October draw's largest gaps under the new check.
+- first-code-word pass rates (F7) and the October draw's largest gaps under the new check;
+- the launch balance table over the ~100 design-study features (largest gaps only in the summary).
 
 The user runs it in PROD and commits the results; then analyse in UAT.
 

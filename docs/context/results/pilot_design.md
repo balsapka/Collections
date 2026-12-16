@@ -57,17 +57,30 @@ Cells are used only to make the draw. They are never read on their own, so small
 
 ## 3. Balance check
 
-A random draw balances every characteristic on average, measured or not. The check guards against an unlucky draw on
-the characteristics that still relate to resolution once the persona is known.
+A random draw balances every characteristic on average, measured or not. The check guards against an unlucky draw.
+It covers two kinds of characteristic:
+
+- those that **predict resolution today**: an unlucky gap on them would show up as a false uplift;
+- those **the strategy uses to choose the action**: the history shows how customers respond to today's handling, not
+  to the new one, so a characteristic that makes no difference today can make one under the strategy. Request and
+  dispute are the clearest case: they barely change resolution today, but the strategy gives them their own handling.
+  The same holds for location, reachability and whether the customer's team changes.
 
 | Characteristic | Why |
 |:--|:--|
-| Deterioration, locatability, reachability, payment credibility, ability | Groups match below the persona label |
-| Resolved last month; amount paid in the draw month | Strongest predictors of the outcome |
+| Persona; request or dispute handling; days-past-due band | Decide the action. Balanced exactly, by drawing within cells |
+| Deterioration, locatability, reachability, payment credibility, ability | Decide the action below the persona label (team, agency) |
+| Team changes versus today (persona team against the DCORE team at the draw) | Where the team does not change, the strategy can only act through remediation |
+| Resolved last month; amount paid in the draw month | Strongest predictors of resolution today |
 | Open promise (falling due after the month end) | A promise still running at the draw (loans: always none) |
 | Collector group at the draw | Who works the account today |
-| Number of accounts at 61-180 (1 / 2 or more) | Customers with several accounts behave differently |
+| Number of accounts at 61-180 (1 / 2 or more) | Customers with several accounts may respond differently |
 | UC1 reading on file | Whether the customer's calls have been read |
+
+The other characteristics compared in the design study (about 100, such as balance, salary, current account,
+product type and demographics) are shown in a balance table at launch. They do not trigger a re-draw: with 18,000
+card customers, chance gaps on them are small. If the strategy turns out to work differently for one of them, it is
+read as a subgroup at the end, not used to re-draw.
 
 **Measure:** for each characteristic, the gap between the test and control averages divided by its standard deviation
 (standardised difference).
@@ -106,8 +119,8 @@ does not sit wholly below zero).
 - account-weighted and customer-level (worst account) resolution;
 - the share resolved through a restructure or a settlement, by group;
 - the share of customers whose team changes versus today (persona team against the DCORE team at the draw);
-- results by persona and, for cards, by band (61-90, 91-180), using the labels at the draw. These are estimates with a
-  range, not pass or fail.
+- results by persona, request or dispute handling, team change (yes / no) and, for cards, by band (61-90, 91-180),
+  using the labels at the draw. These are estimates with a range, not pass or fail.
 
 ## 5. How the result is worked out
 
@@ -115,7 +128,8 @@ does not sit wholly below zero).
   (intention to treat). This keeps the comparison fair and shows the uplift GRR would see in practice.
 - **Adjustment for history (CUPED).** The estimate is adjusted for history taken at the draw: resolved last month,
   amount paid in the draw month, principal and its tier, stabilised, UC1 reading on file and the cell. This removes
-  chance differences between the groups and narrows the range; it does not change the groups. The simple difference
+  chance differences between the groups and narrows the range; it does not change the groups. It is fitted
+  separately in each group, so it stays fair when the strategy works differently for different customers. The simple difference
   is shown beside it.
 - **Uncertainty:** a 95 % range for every uplift, with each customer counted once.
 
