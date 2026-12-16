@@ -3,9 +3,9 @@
 You are working in the `retail.collections.risk_profiling` repo (branch `feature/persona_finalisation`). The
 persona pilot design was reviewed and changed after the last session (`tmp_validation/pilot_spec_update/`, results
 from PROD for cc_60_180 and rl_60_180, cohorts Jul-Oct 2026). The final spec is attached at the end of this message:
-it is the master text. Your job: bring the pilot code and the methodology document in line with it, and add four
-data checks to the PROD snippet. You write code in UAT; I run it in PROD and commit the results; you then analyse
-them and update the document.
+it is the master text. Your job: bring the pilot code in line with it and add four data checks to the PROD
+snippet. You write code in UAT; I run it in PROD and commit the results; you then analyse them. Do not edit the
+methodology document: I replace it with a final version afterwards.
 
 ## Decisions already made (do not reopen)
 
@@ -23,8 +23,8 @@ them and update the document.
 4. **Shuffle as coded:** within each cell, customers in the order of the salted SHA-256 hash of CIF + code word,
    every fifth from a random start goes to control. Confirm in the code that the order is the hash order and nothing
    else (not CIF, not account).
-5. **Today's rate shown two ways** in the document: for the pilot population (after exclusions) and for everyone at
-   61-180, so GRR sees the figure they know.
+5. **Today's rate reported two ways:** for the pilot population (after exclusions) and for everyone at 61-180, so
+   GRR sees the figure they know.
 6. Everything else stays as in the attached spec (read once per customer at the month end after their draw,
    intention to treat, CUPED with draw-time covariates, exclusions, launch table, monthly checks).
 
@@ -55,10 +55,8 @@ A/A 200 splits, money check) on the new cells so the document's numbers come fro
 - **C4. Money.** Per product: p99 of 3-month money per customer (Jul-Oct), the share above each cap, and the
   smallest detectable fall in money per customer at the new caps (launch month and three intakes).
 
-**C. Document.** Update `pilot_design/pilot_methodology_grr.md` (+ html / pdf) to the attached spec: keep its
-structure and wording, and replace numbers only with this run's. Where a fact contradicts the spec text, change the
-text minimally and list it in the summary. Update `pilot_design/analysis_plan.md` and `docs/context/TASKS.md`
-(Q3, Q6) to match.
+**C. Notes.** Update `pilot_design/analysis_plan.md` and `docs/context/TASKS.md` (Q3, Q6) to match. Leave
+`pilot_design/pilot_methodology_grr.md` (+ html / pdf) untouched.
 
 ## Hard rules
 
@@ -69,14 +67,16 @@ text minimally and list it in the summary. Update `pilot_design/analysis_plan.md
   first, loans (rl_60_180) second, because loans needs the cards register.
 - Committed results are aggregates only. Hashed keys and the register go to the same `out_dir` outside the repo as
   the last run, never into git.
-- No changes to Kedro pipelines, catalog or registry; only the pilot folders, `tmp_validation/` and the two docs.
+- No changes to Kedro pipelines, catalog or registry; only the pilot folders, `tmp_validation/`, the analysis plan
+  and TASKS.
 
 ## Deliverables
 
 1. Phase 1 (UAT): the code changes and the exact command I run in PROD, per model_id.
-2. Phase 2 (UAT, after I commit `results_<model_id>.*`): the updated document (md + html + pdf), analysis plan and
-   TASKS, and `tmp_validation/pilot_sync/summary.md`, at most 60 lines: per check C1-C4 a verdict and the key
-   numbers; the new figures that changed in the document; any contradiction with the spec; anything still open.
+2. Phase 2 (UAT, after I commit `results_<model_id>.*`): analysis plan and TASKS updated, and
+   `tmp_validation/pilot_sync/summary.md`, at most 60 lines: per check C1-C4 a verdict and the key numbers; every
+   figure that differs from the attached spec (old -> new, with the spec section); any fact that contradicts the spec
+   text; anything still open.
 
 ---
 
