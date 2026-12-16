@@ -40,7 +40,10 @@ is drawn in the first month they become eligible, for example when their plan en
 - **Resolution rate (main).** The share of outstanding principal whose account, at the month end after the draw, is
   in the same or a better bucket, or was closed by full payment or settlement. Written off (any write-off recorded by
   then, whatever its date), moved to legal or a worse bucket: not resolved.
-- Each customer is read once, at the month end after their draw, in the group they were drawn into.
+- Each customer is read once, over a full month of the strategy, in the group they were drawn into: at the month end
+  after their draw. The exception is the cards launch group. Its first month starts only around 10-12 January, so it
+  is read on February (bucket on 28 February against 31 January), counting every launch customer wherever they are
+  by then. January is shown for tracking.
 - **Money guard.** Money collected per customer in the 3 months after the draw, capped at the top 1 % of each
   product (cards AED 9,000, loans AED 37,000), must not be lower in the persona group.
 - **Also shown:** the launch group 3 months after the draw, and the share resolved through a restructure or
@@ -50,7 +53,7 @@ is drawn in the first month they become eligible, for example when their plan en
 
 Smallest uplift seen with 80 % probability (5 % significance). In brackets: as a share of today's rate.
 
-| Level | Customers at launch | Today's rate | After 1 month | After 3 months |
+| Level | Customers at launch | Today's rate | Launch group | All three draws |
 |:--|--:|--:|--:|--:|
 | **Cards overall** | 17,856 | 11.9 % | +1.8 pts (15 %) | +1.6 pts (12 %) |
 | Cards High Yield | 2,544 | 34.8 % | +7.4 pts (21 %) | +6.2 pts (18 %) |
@@ -67,8 +70,9 @@ Smallest uplift seen with 80 % probability (5 % significance). In brackets: as a
 | Loans 61-90 | 1,114 | 29.8 % | +13.5 pts (45 %) | +8.7 pts (34 %) |
 | Loans 91-180 | 2,100 | 14.1 % | +7.1 pts (50 %) | +7.5 pts (48 %) |
 
-- **After 1 month:** the launch group. **After 3 months:** everyone drawn in the first three months, each read at the
-  month end after their draw. New customers join at 61-90, so 91-180 results come mainly from the launch month.
+- **Launch group:** customers drawn at launch, each read once. **All three draws:** everyone drawn in the first three
+  months, each read once. New customers join at 61-90, so 91-180 results come mainly from the launch group. The
+  figures are for a first-month read; for the cards launch group's February read they are still to be confirmed.
 - Today's rate is for the pilot customers. With everyone at 61-180 it is 13.3 % for cards and 20.7 % for loans: the
   difference is mostly customers on running plans, who resolved 78 % of the time in the history and are left out.
 - The money guard can see a fall of about AED 55 per card customer (today 436) and AED 620 per loan customer
@@ -97,8 +101,9 @@ Readout layout (illustrative values):
 
 | | Cards | Loans |
 |:--|:--|:--|
-| First allocation file | January (December month end) | February (January month end) |
-| Monthly draws | January, February, March | February, March, April |
+| First allocation file | December month end, live around 10-12 January | January month end, live around 3-4 February |
+| Monthly draws | January, February, March (live around the 3rd-4th from February) | February, March, April |
+| Launch group read | February (January is a part month) | February |
 | Decision | April | May |
 
 ## 7. To agree before launch
@@ -151,8 +156,10 @@ Readout layout (illustrative values):
 - **Exits at T+1**, in order: written off, legal, restructured, settled, closed paid, then the bucket. A write-off recorded by
   T+1 counts even if dated before the draw (the spine cannot see it at the draw). Card data holds no closures or
   settlements (a cured card stays open), so cards resolve through the bucket only.
-- **Read once:** after the first month, who is still at 61-180 depends on the group, so re-reading survivors would
-  no longer be a random comparison. The launch group's 3-month read counts everyone, including those who left.
+- **Read once:** after the first month, who is still at 61-180 depends on the group, so re-reading only the customers
+  still there would no longer be a random comparison. Every read later than the first month (the cards launch
+  group's February read, the 3-month read) therefore counts everyone drawn, wherever they are: an account closed by
+  payment stays resolved, one written off or in legal stays not resolved.
 - **Intention to treat:** everyone counts in the group drawn into.
 - **Money cap:** the top 1 % over July-October. On months with a full 3-month window the loans top 1 % is AED
   41,000-46,000; the AED 37,000 cap binds on about 1.3 % of loan customers.
@@ -170,13 +177,14 @@ The full draw and readout on July-October 2026 history, no strategy change, 200 
 
 | | Read | Average uplift | Chance results (target 5 %) | Range vs actual spread |
 |:--|:--|--:|--:|--:|
-| Cards | After 1 month | -0.03 pts | 2.5 % | 1.06 |
+| Cards | Each customer, one month after the draw | -0.03 pts | 2.5 % | 1.06 |
 | Cards | Launch group, 3 months | -0.01 pts | 4.5 % | 0.96 |
-| Loans | After 1 month | +0.25 pts | 4.5 % | 1.08 |
+| Loans | Each customer, one month after the draw | +0.25 pts | 4.5 % | 1.08 |
 | Loans | Launch group, 3 months | +0.10 pts | 2.0 % | 1.26 |
 
 No uplift on average, chance results at or below 5 %, ranges right or slightly cautious. The balance check redrew
-10 % of card and 19 % of loan draws.
+10 % of card and 19 % of loan draws. The cards launch group's February read uses the same rule but was not run
+separately.
 
 ### A6. Known limits
 
