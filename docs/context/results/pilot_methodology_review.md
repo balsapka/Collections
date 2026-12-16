@@ -1,9 +1,9 @@
 # Review: persona pilot methodology (GRR draft, 16 Dec 2026)
 
 Internal review of `pilot_methodology_grr.pdf` (6 pages, cards and loans 61-180), written for the team. The
-shareable spec that folds these fixes in is `pilot_design.md` (+ `.pdf`). Team points: `pilot_team_responses.md`.
+shareable spec that folds these fixes in is `pilot_design.md` (+ `.pdf`). Team points are answered in the spec's Appendix B.
 
-**Kept in the spec (user 2026-12-16: simple, GRR sign-off):** H1, H2 (money check, gross capped), H3, H4, M5, M6 (delivery only), M7, L9, and from H5 only team change in the balance check. **Dropped as our own options:** the ~100-feature launch table, group-wise adjustment, number of accounts / UC1 reading as balance items, workload and UC1-volume monitoring, customer-level and account-weighted reads, loans six intakes, CUPAC.
+**Kept in the spec (user 2026-12-16: one doc for GRR + team, method in appendices):** H1, H2 (money check, gross capped), H3, H4, M5, M6 (delivery only), M7, L9, and from H5 only team change in the balance check. **Dropped as our own options:** group-wise adjustment, number of accounts / UC1 reading as balance items, workload and UC1-volume monitoring, customer-level and account-weighted reads, loans six intakes, CUPAC.
 
 ## What holds
 
