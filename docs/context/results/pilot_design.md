@@ -10,7 +10,7 @@
 | **Who** | Every customer with a card (from January) or a loan (from February) at 61-180 days past due at the month end |
 | **Two groups** | 80 % worked by the persona strategy, 20 % worked exactly as today, by random draw |
 | **Unit** | The customer. All of a customer's cards and loans are in the same group for the whole pilot |
-| **Main measure** | Resolution rate: the share of outstanding principal whose account does not move to a worse bucket by the next month end |
+| **Main measure** | Resolution rate, as agreed with GRR: the share of outstanding principal whose account does not move to a worse bucket by the next month end |
 | **Check** | Money collected must not fall |
 | **What it can show** | Cards: an uplift of about 1.5 points on today's 13.3 %. Loans: about 5.7 points on 20.7 %, so loans show a direction |
 | **Timeline** | Cards: first file in January, decision in April. Loans: first file in February, decision in May |
@@ -34,7 +34,7 @@
 
 ## 3. What we measure
 
-**Main measure: resolution rate.** An account is resolved if, at the month end after the customer's draw, its
+**Main measure: resolution rate** (agreed with GRR). An account is resolved if, at the month end after the customer's draw, its
 days-past-due bucket is the same or better, or it was closed by full payment or settlement. Written-off accounts,
 accounts moved to legal and accounts in a worse bucket are not resolved. The rate weights each account by its
 outstanding principal.
@@ -49,26 +49,33 @@ higher resolution rate does not come from giving more away.
 **Also shown:**
 
 - the launch group 3 months after the draw, to see that the gain holds;
-- results by persona and, for cards, by days-past-due band, as estimates with a range (not pass or fail);
+- results at the levels agreed with GRR (section 4), as estimates with a range;
 - the share of accounts resolved through a restructure or settlement, by group.
 
 ## 4. What the pilot can detect
 
-Smallest uplift the pilot finds with 80 % probability (5 % significance, 20 % held back).
+The pilot can be read overall per product, by persona or by days-past-due band. The finer the level, the fewer
+customers in each part and the larger the uplift needed to show. The table gives the smallest uplift each level can
+detect with 80 % probability (5 % significance, 20 % held back), to choose the levels with GRR before launch.
 
-| Scope | Customers per month | Today's rate | Launch month | Three intakes |
-|:--|--:|--:|--:|--:|
-| **Cards overall** | 18,300 | 13.3 % | +1.8 pts | about +1.5 pts |
-| Cards High Yield | 2,800 | 38.7 % | +7.3 pts | |
-| Cards Medium Yield | 4,500 | 20.3 % | +4.6 pts | |
-| Cards Low Yield | 6,800 | 4.8 % | +1.9 pts | |
-| Cards Zero Yield | 4,400 | 4.8 % | +2.3 pts | |
-| Cards 61-90 | 5,600 | 22.3 % | +4.0 pts | |
-| Cards 91-180 | 12,700 | 9.5 % | +1.9 pts | |
-| **Loans overall** | 3,400 | 20.7 % | +7.0 pts | about +5.7 pts |
+| Level | Customers per month | Today's rate | Launch month | As a share of today's rate | Three intakes |
+|:--|--:|--:|--:|--:|--:|
+| **Cards overall** | 18,300 | 13.3 % | +1.8 pts | 14 % | about +1.5 pts |
+| Cards High Yield | 2,800 | 38.7 % | +7.3 pts | 19 % | |
+| Cards Medium Yield | 4,500 | 20.3 % | +4.6 pts | 23 % | |
+| Cards Low Yield | 6,800 | 4.8 % | +1.9 pts | 40 % | |
+| Cards Zero Yield | 4,400 | 4.8 % | +2.3 pts | 48 % | |
+| Cards 61-90 | 5,600 | 22.3 % | +4.0 pts | 18 % | |
+| Cards 91-180 | 12,700 | 9.5 % | +1.9 pts | 20 % | |
+| **Loans overall** | 3,400 | 20.7 % | +7.0 pts | 34 % | about +5.7 pts |
+| Loans 61-90 | 1,200 | 31.0 % | +13.5 pts | 44 % | |
+| Loans 91-180 | 2,200 | 15.4 % | +7.5 pts | 49 % | |
 
 About 4,500 new card and 900 new loan customers join each month, mostly at 61-90. Loans need a large uplift to show
 in three months, so loans results are read as a direction.
+
+**Proposed:** decide on the overall rate per product; show personas and, for cards, the two bands as estimates with
+a range.
 
 The full method was tested on July-October 2026 history with no strategy change, over 200 random draws per product:
 it found no uplift on average and flagged a chance result no more often than expected.
@@ -101,6 +108,7 @@ it found no uplift on average and flagged a chance result no more often than exp
 
 | Item | Owner | Proposed |
 |:--|:--|:--|
+| Levels at which results are read (product, persona, band) | GRR | Decision overall per product; personas and card bands as estimates (section 4) |
 | Smallest uplift worth rolling out, per product | GRR | Compared with section 4 before launch |
 | Loans in legal; running restructure or settlement plans | GRR | Left out before the draw |
 | Request and dispute customers | GRR | Drawn separately; their handling applies to the persona group only |
