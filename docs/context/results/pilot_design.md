@@ -1,73 +1,53 @@
 # Persona pilot: test design
 
-*Credit cards and retail loans, 61-180 days past due · Draft for GRR and the data team, December 2026 · Figures from
-July-October 2026. Sections 1-7 are the design; the appendices hold the method and answers to questions raised in
-review.*
+*Credit cards and retail loans, 61-180 days past due · For GRR and the data team, December 2026 · Figures from
+July-October 2026. Sections 1-7 are the design; the appendices hold the method and answers to review questions.*
 
 ## At a glance
 
-| Item | Design |
+| | |
 |:--|:--|
-| **Question** | Does working customers by their persona strategy resolve more of the delinquent balance than today's allocation by days-past-due bucket, without collecting less money? |
-| **Who** | Every customer with a card (from January) or a loan (from February) at 61-180 days past due at the month end |
-| **Two groups** | 80 % worked by the persona strategy, 20 % worked exactly as today, by random draw |
-| **Unit** | The customer. All of a customer's cards and loans are in the same group for the whole pilot |
-| **Main measure** | Resolution rate, as agreed with GRR: the share of outstanding principal whose account does not move to a worse bucket by the next month end |
-| **Check** | Money collected must not fall |
-| **What it can show** | Cards: an uplift of about 1.6 points on today's 11.9 %. Loans: about 6.1 points on 19.4 %, so loans show a direction |
-| **Timeline** | Cards: first file in January, decision in April. Loans: first file in February, decision in May |
+| **Question** | Does the persona strategy resolve more of the delinquent balance than today's allocation by days-past-due bucket, without collecting less money? |
+| **Who** | Every customer at 61-180 days past due at the month end: cards from January, loans from February |
+| **Groups** | Random draw: 80 % persona strategy, 20 % today's allocation |
+| **Unit** | The customer: all their cards and loans stay in one group for the whole pilot |
+| **Main measure** | Resolution rate, as agreed with GRR |
+| **Guard** | Money collected must not fall |
+| **Can detect** | Cards: +1.6 points on today's 11.9 %. Loans: +6.0 points on 19.5 %, so loans give a direction |
+| **Decision** | Cards in April, loans in May |
 
-## 1. Who is in the pilot
+## 1. Who is in
 
-- Customers with a card (cards pilot) or a loan (loans pilot) at 61-180 days past due at the month end, with a persona.
-- Left out before the draw, because their handling cannot change: deceased customers, loans in legal, and customers on
-  a running restructure or settlement plan (about 2.5 % of card customers, rising to 4.4 % in October, and 0.4 % of
-  loan customers).
+Every customer with a persona at 61-180 days past due at the month end. Left out before the draw, because their
+handling cannot change: deceased customers, loans in legal, cards already written off, and customers on a running
+restructure or settlement plan (about 4 % of card customers by October, under 1 % of loan customers).
 
 ## 2. How customers are split
 
-- Each customer is drawn once, in their first pilot month: 80 % to the persona strategy, 20 % to today's allocation.
-  They keep that group for the whole pilot. New customers entering 61-180 are drawn the same way each month.
-- The draw is done within each persona and days-past-due band, so every persona and band has 20 % held back, and
-  both groups have the same mix.
-- Each draw is checked: the two groups must match on the persona's five parts, team change versus today, resolution
-  last month, recent payments, open promises, collector group and the request and dispute flags. If they do not
-  match within a limit set in advance, the draw is redone (Appendix A2).
-- **Request and dispute.** The strategy works every customer by their yield persona. Request and dispute flags (read
-  from calls by UC1: about a third of customers by October, rising as UC1 reads more calls) do not change the action today, but GRR may later handle specific
-  request types or disputes differently. Each customer's flags and request type are therefore kept as they were at
-  the draw, and both groups must match on them.
+- Each customer is drawn once, in their first pilot month, and keeps that group. New customers are drawn each month.
+- The draw is within each persona and days-past-due band, so every part has 20 % held back.
+- Each draw is checked: both groups must match on what predicts resolution today and on what the strategy acts on.
+  If they do not, the draw is redone (Appendix A2).
 - The draw uses a fixed code word, so it can be audited and repeated. Collectors do not see the group.
+- Request and dispute customers are worked by their yield persona. Their flags are kept as at the draw, in case GRR
+  later handles them differently.
 
 ## 3. What we measure
 
-**Main measure: resolution rate** (agreed with GRR). An account is resolved if, at the month end after the customer's draw, its
-days-past-due bucket is the same or better, or it was closed by full payment or settlement. Written-off accounts,
-accounts moved to legal and accounts in a worse bucket are not resolved. The rate weights each account by its
-outstanding principal.
-
-Each customer is counted once, at the month end after their own draw, in the group they were drawn into, whether or
-not the strategy was carried out for them. The three monthly intakes are added together (why: Appendix A3).
-
-**Check: money collected.** Money collected per customer in the 3 months after the draw (each customer's total capped
-at the top 1 % of the product, AED 9,000 for cards and about AED 37,000 for loans, so a few large settlements cannot
-decide it) must not be lower in the persona group. This makes sure a
-higher resolution rate does not come from giving more away.
-
-**Also shown:**
-
-- the launch group 3 months after the draw, to see that the gain holds;
-- results at the levels agreed with GRR (section 4), as estimates with a range;
-- the share of accounts resolved through a restructure or settlement, and the amounts waived, by group.
+- **Resolution rate (main).** The share of outstanding principal whose account, at the month end after the draw, is
+  in the same or a better bucket, or was closed by full payment or settlement. Written off, moved to legal or a
+  worse bucket: not resolved.
+- Each customer is read once, at the month end after their draw, in the group they were drawn into.
+- **Money guard.** Money collected per customer in the 3 months after the draw, capped at the top 1 % of each
+  product (cards AED 9,000, loans AED 37,000), must not be lower in the persona group.
+- **Also shown:** the launch group 3 months after the draw, and the share resolved through a restructure or
+  settlement, with amounts waived, by group.
 
 ## 4. What the pilot can detect
 
-The pilot can be read overall per product, by persona or by days-past-due band. The finer the level, the fewer
-customers in each part and the larger the uplift needed to show. The table gives the smallest uplift each level can
-detect with 80 % probability (5 % significance, 20 % held back), for the launch month alone and for the three
-intakes together, to choose the levels with GRR before launch. In brackets: the uplift as a share of today's rate.
+Smallest uplift seen with 80 % probability (5 % significance). In brackets: as a share of today's rate.
 
-| Level | Customers at launch | Today's rate | Launch month | Three intakes |
+| Level | Customers at launch | Today's rate | After 1 month | After 3 months |
 |:--|--:|--:|--:|--:|
 | **Cards overall** | 17,856 | 11.9 % | +1.8 pts (15 %) | +1.6 pts (12 %) |
 | Cards High Yield | 2,544 | 34.8 % | +7.4 pts (21 %) | +6.2 pts (18 %) |
@@ -76,7 +56,7 @@ intakes together, to choose the levels with GRR before launch. In brackets: the 
 | Cards Zero Yield | 4,308 | 4.5 % | +2.3 pts (51 %) | +1.8 pts (36 %) |
 | Cards 61-90 | 5,364 | 19.8 % | +4.0 pts (20 %) | +2.3 pts (15 %) |
 | Cards 91-180 | 12,492 | 8.6 % | +1.9 pts (21 %) | +1.9 pts (21 %) |
-| **Loans overall** | 3,214 | 19.4 % | +6.8 pts (35 %) | +6.1 pts (28 %) |
+| **Loans overall** | 3,214 | 19.5 % | +6.7 pts (34 %) | +6.0 pts (28 %) |
 | Loans High Yield | 352 | 46.0 % | +27.2 pts (59 %) | +22.4 pts (52 %) |
 | Loans Medium Yield | 817 | 33.1 % | +16.5 pts (50 %) | +13.5 pts (41 %) |
 | Loans Low Yield | 1,204 | 14.1 % | +10.4 pts (74 %) | +10.0 pts (54 %) |
@@ -84,25 +64,25 @@ intakes together, to choose the levels with GRR before launch. In brackets: the 
 | Loans 61-90 | 1,114 | 29.8 % | +13.5 pts (45 %) | +8.7 pts (34 %) |
 | Loans 91-180 | 2,100 | 14.1 % | +7.1 pts (50 %) | +7.5 pts (48 %) |
 
-About 4,300 new card and 900 new loan customers join each month, mostly at 61-90. Loans need a large uplift to show
-in three months, so loans results are read as a direction. The money check can see a fall of about AED 67 per card
-customer over 3 months (today AED 436).
+- **After 1 month:** the launch group. **After 3 months:** everyone drawn in the first three months, each read at the
+  month end after their draw. New customers join at 61-90, so 91-180 results come mainly from the launch month.
+- Today's rate is for the pilot customers. With everyone at 61-180 it is 13.3 % for cards and 20.7 % for loans: the
+  difference is mostly customers on running plans, who resolve 78 % of the time and are left out.
+- The money guard can see a fall of about AED 55 per card customer (today 436) and AED 620 per loan customer
+  (today 3,263) after 3 months.
 
-**Proposed:** decide on the overall rate per product; show card personas and bands as estimates with a range. Loans
-personas would need uplifts of half to all of today's rate, so for loans only the overall direction is read.
-
-The full method was tested on July-October 2026 history with no strategy change, over 200 random draws per product:
-it found no uplift on average and flagged a chance result about as often as expected (Appendix A5).
+**Proposed:** decide on the overall rate per product; show card personas and bands as estimates with a range; read
+loans overall as a direction.
 
 ## 5. Running the pilot
 
-- **Each month we confirm** that 20 % is held back, no customer has changed group, the groups still match, and each
-  group was allocated as its strategy says (in-house team or agency).
-- **The decision is taken at the planned read** (cards April, loans May). Monthly readouts track progress.
-- **Both groups run in the same months,** so Ramadan (about 8 February to 9 March 2027), policy and system changes
-  reach both alike. Held-back customers get today's treatment, so nobody is treated worse than now.
+- **Monthly checks:** 20 % held back, no group changes, groups still match, each group allocated as its strategy
+  says (in-house or agency).
+- **The decision is taken at the planned read.** Monthly readouts track progress.
+- **Both groups run in the same months,** so Ramadan (about 8 February to 9 March 2027) and any policy change reach
+  both. Held-back customers get today's treatment, so nobody is treated worse than now.
 
-**Readout layout** (illustrative values, not results):
+Readout layout (illustrative values):
 
 | Scope | Persona strategy | Today | Uplift | 95 % range | Reading |
 |:--|--:|--:|--:|:--|:--|
@@ -115,157 +95,111 @@ it found no uplift on average and flagged a chance result about as often as expe
 | | Cards | Loans |
 |:--|:--|:--|
 | First allocation file | January (December month end) | February (January month end) |
-| Monthly intakes | January, February, March | February, March, April |
+| Monthly draws | January, February, March | February, March, April |
 | Decision | April | May |
 
 ## 7. To agree before launch
 
 | Item | Owner | Proposed |
 |:--|:--|:--|
-| Levels at which results are read (product, persona, band) | GRR | Decision overall per product; personas and card bands as estimates (section 4) |
-| Smallest uplift worth rolling out, per product | GRR | Compared with section 4 before launch |
-| Loans in legal; running restructure or settlement plans | GRR | Left out before the draw |
-| Cap on money per customer | GRR | Top 1 % of each product: AED 9,000 for cards, about AED 37,000 for loans |
-| Request and dispute customers | GRR | Worked by their yield persona; flags and request type kept as at the draw. Any later special handling applies to the persona group only, from a recorded date |
-| Monthly allocation file; held-back customers kept on today's allocation | GRR / Collections | |
-| Code word and the register of groups | GRR | Fixed before the first file |
+| Levels at which results are read | GRR | Overall per product; card personas and bands as estimates |
+| Smallest uplift worth rolling out | GRR | Compared with section 4 |
+| Exclusions (legal, written off, running plans) | GRR | Left out before the draw |
+| Cap on money per customer | GRR | Top 1 % per product: cards AED 9,000, loans AED 37,000 |
+| Request and dispute customers | GRR | Worked by yield persona; any later special handling in the persona group only, from a recorded date |
+| Monthly allocation file; held-back customers on today's allocation | GRR / Collections | |
+| Code word and register of groups | GRR | Fixed before the first file |
 
-## Appendix A: method details
-
-For the data team. The main text above is complete without it.
+## Appendix A: method (data team)
 
 ### A1. The draw
 
-- **Cells:** product x persona (High, Medium, Low, Zero Yield) x days-past-due band (61-90, 91-120, 121-150,
-  151-180), read from the customer's lead account (largest principal): 16 cells per product. The persona is the
-  strategy's recommended action, so drawing within it holds back 20 % of every recommended action.
-- **Shuffle:** each customer gets a number from a SHA-256 hash of their CIF and a code word fixed before launch. Within
-  each cell customers are put in the order of that number and every fifth, from a random starting point, goes to
-  control, so each cell holds back one in five. The same code word always gives the same split.
-- **Register:** groups are stored by CIF and never change. Later months draw only new customers. A loans customer
-  already drawn through their card keeps that group. The request and dispute flags and UC1's request type are stored
-  with the group as they were at the draw.
-- **Loans customers with a card:** about a third of loans customers also have a card at 61-180 (October: 1,294 of
-  3,130) and take their card's group. That draw is random too, so each loans cell holds back 20 % on average rather
-  than exactly.
-- **Cells are used only to draw.** They are never read on their own, so small or empty cells do no harm (the smallest,
-  loans High Yield at 151-180, has about 20-25 customers at launch).
+- **Cells:** product x persona x days-past-due band (16 per product), from the lead account (largest principal).
+  The persona is the recommended action, so every action has 20 % held back. Cells are used only to draw; the
+  smallest is loans High Yield 151-180 (22 customers).
+- **Shuffle:** a SHA-256 hash of CIF and code word orders customers within each cell; every fifth, from a random
+  start, goes to control.
+- **Register:** CIF, group, code word, cell, request and dispute flags and plan status, as at the draw. Groups never
+  change; later months draw only new customers.
+- **Loans customers with a card** (about a third) take their card's group, so each loans cell holds back 20 % on
+  average rather than exactly.
 
 ### A2. The balance check
 
-A random draw balances every characteristic on average, measured or not; the check guards against an unlucky draw.
-It covers two kinds of characteristic:
-
-- those that **predict resolution today**, where an unlucky gap would show up as a false uplift;
-- those **the strategy uses, or may later use, to choose the action**. The history shows how customers respond to
-  today's handling, not to the new one, so a characteristic that makes little difference today can make one under the strategy. Team
-  change versus today and the request and dispute flags are the clearest cases. The flags also predict resolution
-  today: in Low and Zero Yield, flagged customers resolve 2 to 3.6 times as often as others, likely because a flag
-  means a call took place.
-
 | Characteristic | Why |
 |:--|:--|
-| Deterioration, locatability, reachability, payment credibility, ability | Groups match below the persona label; location and reachability decide in-house or agency |
-| Team change versus today (persona team against the DCORE team at the draw) | Where the team does not change, the strategy acts only through remediation. About 28 % of card and 33 % of loan customers change team |
-| Resolved last month; amount paid in the draw month | Strongest predictors of resolution today |
-| Open promise (falling due after the month end) | A promise still running at the draw (loans: always none) |
-| Request flag; dispute flag (from UC1, at the draw) | GRR may later handle specific requests or disputes differently; the share flagged rises as UC1 reads more calls |
+| The persona's five parts | Groups match below the persona label |
+| Team change versus today (28 % of cards, 33 % of loans) | The strategy acts through the team |
+| Request flag; dispute flag | GRR may later handle them differently; flagged Low and Zero Yield customers resolve 2-3.6 times as often today |
+| Resolved last month; paid in the draw month; open promise | Strongest predictors today |
 | Collector group at the draw | Who works the account today |
 
-- **Measure:** standardised difference = (test average - control average) / standard deviation, pooled over both
-  groups. For a category, each level is compared.
-- **Limit:** 0.1, the usual limit for a well-balanced comparison: the groups differ by less than a tenth of the usual
-  variation between customers. In small groups chance gaps are larger (for 900 customers one gap's standard error is
-  about 0.08), so for each draw the limit is the larger of 0.1 and 2.6 standard errors of the gap: 0.10 for cards,
-  0.12 for the loans launch and 0.20-0.23 for loans intakes. A fair draw then passes on the first code word 84-89 % of
-  the time for card intakes and 81-88 % for loans; with a flat 0.1, loans intakes almost never pass.
-- **Failed draw:** the next code word in a list fixed before launch is used; the file records the code word. This is
-  known as re-randomisation; with the rule fixed in advance it keeps the comparison fair and makes the ranges slightly
-  cautious.
-- The loans check runs over the whole loans group, customers drawn through their card included.
-- **Other characteristics** (43 in the design study: balance, salary, current account, product type, demographics and
-  others) are shown in a balance table at launch. They do not trigger a re-draw (on the October test draw the largest
-  gap was 0.11, loans number of products).
-
-On the October 2026 test draw every checked characteristic passed on the first code word (largest gap: cards 0.047,
-loans 0.095).
+- **Measure:** standardised difference = gap between group averages / pooled standard deviation.
+- **Limit:** the larger of 0.1 and 2.6 standard errors of the gap: 0.10 for cards, 0.11-0.12 for the loans launch,
+  0.20-0.23 for loans intakes. A flat 0.1 would fail almost every loans intake by chance. A fair draw passes first
+  time 77-87 % of the time.
+- **Failed draw:** the next code word from a list fixed before launch (re-randomisation). The loans check covers
+  customers drawn through their card.
+- **Launch table:** 42-44 further characteristics shown, no re-draw. October test draw: largest gap 0.042 (cards),
+  0.091 (loans).
 
 ### A3. The measure
 
-- **Resolved** at the month end after the draw (T+1): bucket the same as or better than at the draw (T), or the
-  account was closed by full payment or settlement. Not resolved: worse bucket, written off, moved to legal. The card
-  contract data shows no closures or settlements, so its close fields are checked before launch.
-- **Rate** = principal at T of resolved accounts / principal at T of all accounts, per product.
-- **Read once per customer.** After the first month, who is still at 61-180 depends on the group: a customer who cures
-  or rolls past 180 leaves. Comparing the customers still there in month 2 or 3 would no longer be a random
-  comparison. Each customer is therefore read at the month end after their own draw, and intakes are added together.
-  The launch group is also followed to 3 months after the draw, counting everyone, including those who left 61-180.
-- **Intention to treat:** every customer counts in the group they were drawn into, whether or not the strategy was
-  carried out for them.
-- **Money check:** money collected per customer in the 3 months after the draw, each customer's total capped at the
-  product's top 1 % (cards AED 9,000; loans about AED 37,000, since a AED 9,000 cap would bind on 10 % of loan
-  customers). Met when the 95 % range of the difference does not lie wholly below zero.
+- **Exits at T+1**, in order: written off, legal, restructured, settled, closed paid, then the bucket. Card data
+  holds no closures or settlements (a cured card stays open), so cards resolve through the bucket only.
+- **Read once:** after the first month, who is still at 61-180 depends on the group, so re-reading survivors would
+  no longer be a random comparison. The launch group's 3-month read counts everyone, including those who left.
+- **Intention to treat:** everyone counts in the group drawn into.
+- **Money cap:** the top 1 % over July-October. On months with a full 3-month window the loans top 1 % is AED
+  41,000-46,000; the AED 37,000 cap binds on about 1.3 % of loan customers.
 
 ### A4. The estimate
 
-- **Adjustment for history (CUPED).** Part of each customer's outcome is predictable from their history. Taking that
-  part out leaves less noise, so a smaller uplift can be seen; it does not change the groups or move the average. The
-  history used is taken at the draw: resolved last month, amount paid in the draw month, principal and its tier,
-  stabilised, UC1 reading on file, cell. History from after the draw is never used, because the strategy has already
-  acted on it. On cards this cuts the smallest detectable uplift from 2.5 to 1.8 points, worth about twice the
-  customers.
-- The plain test-minus-control difference is shown beside the adjusted one.
-- **Uncertainty:** a 95 % range for every uplift, with each customer counted once.
+- **CUPED:** takes out the part of the outcome predictable from history at the draw (resolved last month, paid in
+  the draw month, principal tier, UC1 reading on file, cell). Cuts the smallest detectable cards uplift from 2.5 to
+  1.8 points. Never uses history after the draw.
+- The plain difference is shown beside the adjusted one; 95 % ranges count each customer once.
 
 ### A5. Validation
 
-The full draw and readout were run on July-October 2026 history with no strategy change: 200 random draws per
-product, with the balance check and the adjustment.
+The full draw and readout on July-October 2026 history, no strategy change, 200 draws per product:
 
-| | Read | Average uplift found | Chance results (target 5 %) | Reported range vs actual spread |
+| | Read | Average uplift | Chance results (target 5 %) | Range vs actual spread |
 |:--|:--|--:|--:|--:|
-| Cards | Each customer at the month end after the draw | -0.03 pts | 3.5 % | 1.08 |
-| Cards | Launch group, 3 months after the draw | -0.02 pts | 5.0 % | 1.02 |
-| Loans | Each customer at the month end after the draw | +0.20 pts | 6.0 % | 0.99 |
-| Loans | Launch group, 3 months after the draw | +0.22 pts | 3.0 % | 1.11 |
+| Cards | After 1 month | -0.03 pts | 2.5 % | 1.06 |
+| Cards | Launch group, 3 months | -0.01 pts | 4.5 % | 0.96 |
+| Loans | After 1 month | +0.25 pts | 4.5 % | 1.08 |
+| Loans | Launch group, 3 months | +0.10 pts | 2.0 % | 1.26 |
 
-With no strategy difference the method finds no uplift on average, flags a chance result close to the expected 5 %
-(the margin with 200 draws is about 3 points), and its ranges match the real spread. The balance check redrew 12 % of
-card and 18 % of loan draws.
+No uplift on average, chance results at or below 5 %, ranges right or slightly cautious. The balance check redrew
+10 % of card and 19 % of loan draws.
 
 ### A6. Known limits
 
-- Collectors and agencies work both groups. If the strategy moves many accounts in-house, the same collectors also
-  carry the held-back accounts, so a change in workload reaches them too.
-- The main read is one month after the draw; the launch group's 3-month read shows whether the gain lasts.
-- Loans need an uplift of more than a quarter of today's rate to show in three months; loans results give a
-  direction.
-- No persona-to-team mapping exists yet: team change uses GRR's route (High and Medium Yield customers in the country
-  and reachable go in-house, the rest to an agency) against DCORE's agency flag.
-- DCORE plan statuses are not yet decoded and only the latest status is held: a running plan is taken as an
-  authorised plan with instalments still open at the draw.
-- If GRR adds handling for specific request types or disputes during the pilot, it applies in the persona group only
-  from a recorded date. The read then covers the strategy as it was run, and those customers can be read separately
-  from the flags kept at the draw.
+- Collectors and agencies work both groups, so workload changes reach both.
+- Launch customers at 91-180 switch strategy partway through their journey; after rollout they would have had it
+  from 61.
+- Team change uses GRR's route (High and Medium Yield in the country and reachable go in-house) until a
+  persona-to-team map exists.
+- DCORE plan statuses are not decoded: a running plan = authorised, instalments open. The history holds only the
+  latest status, so earlier months under-count running plans; the register stores the status at the draw.
 
 ## Appendix B: questions raised in review
 
 | Question | Answer |
 |:--|:--|
-| Should outcomes be measured per customer (worst account) rather than per account? | The draw is per customer: all of a customer's accounts share a group and each customer counts once in the ranges. The main figure stays principal-weighted per product. About 3 % of card and 4 % of loan customers have two or more accounts in the same product, so the two views barely differ. About a third of loan customers also have a card at 61-180; they take their card's group. |
-| Payment rates differ a lot between customer groups. Is a random draw enough? | The draw is within each persona and band, so every part has 20 % held back, and the adjustment uses each customer's history. |
-| Should the groups be balanced on how much call and note evidence (UC1) each customer has? | The pilot takes every eligible customer, not a sample, so evidence shares match the rollout by construction. The persona uses UC1 through its ability part; the request and dispute flags also come from UC1 and are in the balance check, and UC1 reading on file is in the adjustment. Persona and UC1 are computed for every customer before the draw with the same rules; the group is never an input. |
-| Should the recommended action be computed for everyone, control included, and the draw balanced on it? | Yes, and it is: the persona is the recommended action, computed for everyone and hidden from collectors, and the draw is within it. Request and dispute flags are kept for everyone at the draw, in case GRR later handles them differently. |
-| The share whose action differs from today sets how large the pilot must be. | The pilot already takes every eligible customer, so that share sets the uplift to expect, not how many to enrol. Team change versus today is in the balance check. |
-| Should customers whose action cannot change be left out before the draw? | Yes for deceased customers, loans in legal and customers on a running restructure or settlement plan. Customers whose new action happens to match today's stay in: the result is then the uplift the bank would see after rollout, and for offers "same as today" cannot be known in advance. |
-| Should the draw be balanced on the collector (agent)? | No. The draw spreads collectors across both groups; the collector group at the draw is in the balance check. |
-| Could collection group, nationality or other features bias the result? | The draw decides the group, not these features. The key ones are in the balance check and the rest are shown in the launch balance table. |
-| Is each customer's group fixed at the draw? | Yes, for the whole pilot, including after leaving 61-180 and coming back. |
+| Measure per customer (worst account)? | The draw is per customer and each customer counts once in the ranges. Only 3 % of card and 4 % of loan customers have two accounts in the product. |
+| Is a random draw enough when groups differ so much? | Yes: the draw is within persona and band, and the estimate adjusts for history. |
+| Balance on UC1 evidence? | Every eligible customer is in, so evidence shares match the rollout. UC1 feeds the persona's ability part; the flags are in the balance check. |
+| Compute the recommended action for everyone and draw within it? | Yes: the persona is computed for everyone, hidden from collectors, and the draw is within it. |
+| Does the share whose action changes set the pilot size? | Every eligible customer is already in, so it sets the uplift to expect. Team change is in the balance check. |
+| Leave out customers whose action cannot change? | Yes: deceased, legal, written off, running plans. Customers whose new action matches today's stay in, as after rollout. |
+| Draw within collector? | No. The draw spreads collectors across both groups; the collector group is checked. |
+| Is the group fixed? | Yes, for the whole pilot, including after leaving 61-180 and coming back. |
 
 ## Appendix C: customers per month by persona and band
 
-July-October 2026 average, lead account, before the exclusions in section 1 (at launch after them: cards 17,856,
-loans 3,214).
+July-October 2026 average, lead account, before exclusions.
 
 | Cards | 61-90 | 91-120 | 121-150 | 151-180 | Total |
 |:--|--:|--:|--:|--:|--:|
@@ -285,12 +219,8 @@ loans 3,214).
 
 ## Appendix D: terms
 
-- **Days past due (DPD) bucket:** 61-90, 91-120, 121-150, 151-180 days overdue.
 - **Persona:** High, Medium, Low or Zero Yield, from the customer's credibility, ability and deterioration path.
-- **Resolved:** the account did not move to a worse bucket by the next month end, or was closed by payment or
-  settlement.
-- **Points (pts):** percentage points, the difference between two rates.
+- **Points (pts):** percentage points, the gap between two rates.
 - **CIF:** the bank's customer number.
 - **UC1:** signals read from collection calls (reason, intent, capacity, requests, disputes).
-- **Standardised difference:** the gap between two group averages, measured in units of the usual variation between
-  customers.
+- **Standardised difference:** a gap between group averages in units of the usual variation between customers.
