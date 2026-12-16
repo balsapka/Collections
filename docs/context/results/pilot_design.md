@@ -27,11 +27,15 @@ review.*
 
 - Each customer is drawn once, in their first pilot month: 80 % to the persona strategy, 20 % to today's allocation.
   They keep that group for the whole pilot. New customers entering 61-180 are drawn the same way each month.
-- The draw is done within each persona, days-past-due band and, where the strategy handles request and dispute
-  customers separately, within those too. Every group of customers therefore has 20 % held back, and both groups have
-  the same mix.
-- Each draw is checked: the two groups must match on the persona's five parts, recent payments, open promises and
-  collector group. If they do not match within a limit set in advance, the draw is redone (Appendix A2).
+- The draw is done within each persona and days-past-due band, so every persona and band has 20 % held back, and
+  both groups have the same mix.
+- Each draw is checked: the two groups must match on the persona's five parts, team change versus today, resolution
+  last month, recent payments, open promises, collector group and the request and dispute flags. If they do not
+  match within a limit set in advance, the draw is redone (Appendix A2).
+- **Request and dispute.** The strategy works every customer by their yield persona. Request and dispute flags (read
+  from calls by UC1, on about 30-40 % of customers) do not change the action today, but GRR may later handle specific
+  request types or disputes differently. Each customer's flags and request type are therefore kept as they were at
+  the draw, and both groups must match on them.
 - The draw uses a fixed code word, so it can be audited and repeated. Collectors do not see the group.
 
 ## 3. What we measure
@@ -113,7 +117,7 @@ it found no uplift on average and flagged a chance result no more often than exp
 | Levels at which results are read (product, persona, band) | GRR | Decision overall per product; personas and card bands as estimates (section 4) |
 | Smallest uplift worth rolling out, per product | GRR | Compared with section 4 before launch |
 | Loans in legal; running restructure or settlement plans | GRR | Left out before the draw |
-| Request and dispute customers | GRR | Drawn separately; their handling applies to the persona group only |
+| Request and dispute customers | GRR | Worked by their yield persona; flags and request type kept as at the draw. Any later special handling applies to the persona group only, from a recorded date |
 | Monthly allocation file; held-back customers kept on today's allocation | GRR / Collections | |
 | Code word and the register of groups | GRR | Fixed before the first file |
 
@@ -123,14 +127,15 @@ For the data team. The main text above is complete without it.
 
 ### A1. The draw
 
-- **Cells:** product x persona (High, Medium, Low, Zero Yield) x handling (standard, request, dispute) x days-past-due
-  band (61-90, 91-120, 121-150, 151-180), read from the customer's lead account (largest principal). Persona and
-  handling are the strategy's recommended action, so drawing within them holds back 20 % of every recommended action.
+- **Cells:** product x persona (High, Medium, Low, Zero Yield) x days-past-due band (61-90, 91-120, 121-150,
+  151-180), read from the customer's lead account (largest principal): 16 cells per product. The persona is the
+  strategy's recommended action, so drawing within it holds back 20 % of every recommended action.
 - **Shuffle:** each customer gets a number from a SHA-256 hash of their CIF and a code word fixed before launch. Within
-  each cell the lowest 20 % go to control; small cells are rounded fairly so the overall share is exactly 20 %. The
-  same code word always gives the same split.
+  each cell customers are put in the order of that number and every fifth, from a random starting point, goes to
+  control, so each cell holds back one in five. The same code word always gives the same split.
 - **Register:** groups are stored by CIF and never change. Later months draw only new customers. A loans customer
-  already drawn through their card keeps that group.
+  already drawn through their card keeps that group. The request and dispute flags and UC1's request type are stored
+  with the group as they were at the draw.
 - **Cells are used only to draw.** They are never read on their own, so small or empty cells do no harm (the smallest,
   loans High Yield at 151-180, has about 24 customers at launch).
 
@@ -140,9 +145,11 @@ A random draw balances every characteristic on average, measured or not; the che
 It covers two kinds of characteristic:
 
 - those that **predict resolution today**, where an unlucky gap would show up as a false uplift;
-- those **the strategy uses to choose the action**. The history shows how customers respond to today's handling, not
-  to the new one, so a characteristic that makes no difference today can make one under the strategy. Request and
-  dispute (drawn within cells) and team change versus today are the clearest cases.
+- those **the strategy uses, or may later use, to choose the action**. The history shows how customers respond to
+  today's handling, not to the new one, so a characteristic that makes little difference today can make one under the strategy. Team
+  change versus today and the request and dispute flags are the clearest cases. The flags also predict resolution
+  today: in Low and Zero Yield, flagged customers resolve 2 to 3.6 times as often as others, likely because a flag
+  means a call took place.
 
 | Characteristic | Why |
 |:--|:--|
@@ -150,6 +157,7 @@ It covers two kinds of characteristic:
 | Team change versus today (persona team against the DCORE team at the draw) | Where the team does not change, the strategy acts only through remediation |
 | Resolved last month; amount paid in the draw month | Strongest predictors of resolution today |
 | Open promise (falling due after the month end) | A promise still running at the draw (loans: always none) |
+| Request flag; dispute flag (from UC1, at the draw) | GRR may later handle specific requests or disputes differently; the share flagged rises as UC1 reads more calls |
 | Collector group at the draw | Who works the account today |
 
 - **Measure:** standardised difference = (test average - control average) / standard deviation, pooled over both
@@ -212,7 +220,11 @@ With no strategy difference the method finds no uplift on average, flags a chanc
 - Collectors and agencies work both groups. If the strategy moves many accounts in-house, the same collectors also
   carry the held-back accounts, so a change in workload reaches them too.
 - The main read is one month after the draw; the launch group's 3-month read shows whether the gain lasts.
-- Loans need about a third more than today's rate to show in three months; loans results give a direction.
+- Loans need an uplift of more than a quarter of today's rate to show in three months; loans results give a
+  direction.
+- If GRR adds handling for specific request types or disputes during the pilot, it applies in the persona group only
+  from a recorded date. The read then covers the strategy as it was run, and those customers can be read separately
+  from the flags kept at the draw.
 
 ## Appendix B: questions raised in review
 
@@ -220,8 +232,8 @@ With no strategy difference the method finds no uplift on average, flags a chanc
 |:--|:--|
 | Should outcomes be measured per customer (worst account) rather than per account? | The draw is per customer: all of a customer's accounts share a group and each customer counts once in the ranges. The main figure stays principal-weighted per product. With cards first, about 3 % of customers have two or more accounts in scope, so the two views barely differ. |
 | Payment rates differ a lot between customer groups. Is a random draw enough? | The draw is within each persona and band, so every part has 20 % held back, and the adjustment uses each customer's history. |
-| Should the groups be balanced on how much call and note evidence (UC1) each customer has? | The pilot takes every eligible customer, not a sample, so evidence shares match the rollout by construction. The persona does not use UC1; UC1 enters through the request and dispute handling, which is drawn separately, and UC1 reading on file is in the adjustment. Persona and UC1 are computed for every customer before the draw with the same rules; the group is never an input. |
-| Should the recommended action be computed for everyone, control included, and the draw balanced on it? | Yes, and it is: the persona and the request / dispute handling are the recommended action, computed for everyone and hidden from collectors, and the draw is within them. |
+| Should the groups be balanced on how much call and note evidence (UC1) each customer has? | The pilot takes every eligible customer, not a sample, so evidence shares match the rollout by construction. The persona uses UC1 through its ability part; the request and dispute flags also come from UC1 and are in the balance check, and UC1 reading on file is in the adjustment. Persona and UC1 are computed for every customer before the draw with the same rules; the group is never an input. |
+| Should the recommended action be computed for everyone, control included, and the draw balanced on it? | Yes, and it is: the persona is the recommended action, computed for everyone and hidden from collectors, and the draw is within it. Request and dispute flags are kept for everyone at the draw, in case GRR later handles them differently. |
 | The share whose action differs from today sets how large the pilot must be. | The pilot already takes every eligible customer, so that share sets the uplift to expect, not how many to enrol. Team change versus today is in the balance check. |
 | Should customers whose action cannot change be left out before the draw? | Yes for deceased customers, loans in legal and customers on a running restructure or settlement plan. Customers whose new action happens to match today's stay in: the result is then the uplift the bank would see after rollout, and for offers "same as today" cannot be known in advance. |
 | Should the draw be balanced on the collector (agent)? | No. The draw spreads collectors across both groups; the collector group at the draw is in the balance check. |
@@ -256,6 +268,6 @@ July-October 2026 average, lead account.
   settlement.
 - **Points (pts):** percentage points, the difference between two rates.
 - **CIF:** the bank's customer number.
-- **UC1:** signals read from collection calls (reason, intent, capacity).
+- **UC1:** signals read from collection calls (reason, intent, capacity, requests, disputes).
 - **Standardised difference:** the gap between two group averages, measured in units of the usual variation between
   customers.
