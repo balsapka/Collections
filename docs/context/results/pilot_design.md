@@ -19,8 +19,11 @@ July-October 2026. Sections 1-7 are the design; the appendices hold the method a
 ## 1. Who is in
 
 Every customer with a persona at 61-180 days past due at the month end. Left out before the draw, because their
-handling cannot change: deceased customers, loans in legal, and customers on a running restructure or settlement
-plan (about 4 % of card customers by October, under 1 % of loan customers).
+handling cannot change: deceased customers, loans in legal, and customers on a running settlement or restructure
+plan. A plan is running when it is not cancelled at the draw and has at least one instalment due after the month end,
+read from the same DCORE plan and instalment records that payment credibility uses. This is about 4 % of card
+customers by October and under 1 % of loan customers, likely more at the live draw (Appendix A6). A customer left out
+is drawn in the first month they become eligible, for example when their plan ends or breaks.
 
 ## 2. How customers are split
 
@@ -67,7 +70,7 @@ Smallest uplift seen with 80 % probability (5 % significance). In brackets: as a
 - **After 1 month:** the launch group. **After 3 months:** everyone drawn in the first three months, each read at the
   month end after their draw. New customers join at 61-90, so 91-180 results come mainly from the launch month.
 - Today's rate is for the pilot customers. With everyone at 61-180 it is 13.3 % for cards and 20.7 % for loans: the
-  difference is mostly customers on running plans, who resolve 78 % of the time and are left out.
+  difference is mostly customers on running plans, who resolved 78 % of the time in the history and are left out.
 - The money guard can see a fall of about AED 55 per card customer (today 436) and AED 620 per loan customer
   (today 3,263) after 3 months.
 
@@ -104,7 +107,7 @@ Readout layout (illustrative values):
 |:--|:--|:--|
 | Levels at which results are read | GRR | Overall per product; card personas and bands as estimates |
 | Smallest uplift worth rolling out | GRR | Compared with section 4 |
-| Exclusions (deceased, loans in legal, running plans) | GRR | Left out before the draw |
+| Exclusions (deceased, loans in legal, running plans) | GRR | Left out before the draw; drawn once eligible. Plan types decoded with DCORE |
 | Cap on money per customer | GRR | Top 1 % per product: cards AED 9,000, loans AED 37,000 |
 | Request and dispute customers | GRR | Worked by yield persona; any later special handling in the persona group only, from a recorded date |
 | Monthly allocation file; held-back customers on today's allocation | GRR / Collections | |
@@ -120,7 +123,7 @@ Readout layout (illustrative values):
 - **Shuffle:** a SHA-256 hash of CIF and code word orders customers within each cell; every fifth, from a random
   start, goes to control.
 - **Register:** CIF, group, code word, cell, request and dispute flags and plan status, as at the draw. Groups never
-  change; later months draw only new customers.
+  change; later months draw only customers not drawn before (new at 61-180, or eligible again after a plan).
 - **Loans customers with a card** (about a third) take their card's group, so each loans cell holds back 20 % on
   average rather than exactly.
 
@@ -182,8 +185,10 @@ No uplift on average, chance results at or below 5 %, ranges right or slightly c
   from 61.
 - Team change uses GRR's route (High and Medium Yield in the country and reachable go in-house) until a
   persona-to-team map exists.
-- DCORE plan statuses are not decoded: a running plan = authorised, instalments open. The history holds only the
-  latest status, so earlier months under-count running plans; the register stores the status at the draw.
+- Running plans come from DCORE's plan and instalment records, read as payment credibility reads them; the plan
+  types (PRA, DPS, PR, RGL) are still to be decoded with DCORE. The history drops plans cancelled later, so the
+  backtest's excluded group is mostly plans that held: at the live draw more customers will be left out and today's
+  rates will move. The register stores each customer's plan status at the draw.
 
 ## Appendix B: questions raised in review
 
