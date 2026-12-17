@@ -11,6 +11,9 @@ without collecting less money. Cards and retail loans, 61-180 days past due.
 How it works
 - Each eligible customer is assigned at random, once: 80 % get the persona strategy, 20 % stay on today's
   allocation as a control group. Customers never switch groups during the pilot.
+- The draw is done separately within each yield persona (High, Medium, Low, Zero) and 30-day DPD band (61-90,
+  91-120, 121-150, 151-180). Every persona and band therefore has the same 80 / 20 split, so the two groups start
+  with the same mix of customers.
 - In the persona group, each customer's strategy follows their latest persona every month. The control group is
   handled exactly as today.
 - New customers reaching 61 DPD each month are assigned the same way.
