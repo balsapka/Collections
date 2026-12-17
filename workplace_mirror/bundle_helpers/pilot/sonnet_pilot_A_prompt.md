@@ -1,12 +1,16 @@
-# Pilot: final code updates before the January file
+# Pilot code updates, part A (Sonnet): exclusions, persona feed, effort, money, two data checks
 
 Repo `retail.collections.risk_profiling`, branch `feature/persona_finalisation`. The persona pilot design is final;
-the signed-off text is attached at the end of this message and is the master. The pilot code (`assign.py`,
-`read_pilot.py`, `run_pilot_design.py`, the snippet in `tmp_validation/pilot_sync/`) still differs from it in the
-points below. Bring the code in line, then add three checks to one PROD run. You write the code in UAT; I run it in
-PROD and commit the results; you then analyse them.
+the signed-off text is attached at the end and is the master. The pilot code (`assign.py`, `read_pilot.py`,
+`run_pilot_design.py`, the snippet in `tmp_validation/pilot_sync/`) still differs from it. The changes are split
+over three sessions: **this one (part A)** does the items below and two data checks; a later Opus session (part B)
+changes the group assignment across products, the outcome coding, the main measure, CUPED and the A/A simulation;
+a final session analyses that run. **Do not change** the cross-product group logic, outcome coding, book measure,
+CUPED, bootstrap or readout in this session, even where they differ from the spec: part B owns them. Note anything
+you see there in the summary.
 
-The first allocation file is built on 4 January from the 31 December snapshot, so `assign.py` must be ready for that.
+You write the code in UAT; I run it in PROD and commit the results; you then analyse them. The first allocation file
+is built on 4 January from the 31 December snapshot, so `assign.py` must be ready for that.
 
 ## Changes (decided, do not reopen)
 
@@ -15,53 +19,16 @@ The first allocation file is built on 4 January from the 31 December snapshot, s
    after the draw month end, any plan type (plan status B / L / S / C and type codes are not decoded yet). Read it from
    the same DCORE plan and instalment datasets that payment credibility (A3) reads, with the same cancelled /
    instalment logic, so the pilot and the persona agree. Store the plan status at the draw in the register.
-2. **Re-entry and one group per customer.** Each monthly draw takes every eligible customer not yet in the register:
-   new arrivals and customers excluded earlier whose plan has ended or broken. Confirm the code does this (not "new to
-   61-180" only). One group per customer across products: the first draw that takes a customer sets it; cards are
-   drawn before loans each month end. A product that reaches 61-180 later inherits the group, after its own
-   exclusions are checked when it first qualifies. The every-fifth rule and re-draws assign only newly drawn
-   customers; inherited customers keep their group. For them the balance-check and CUPED history (x) is taken at the
-   month end of their first draw (before any strategy reached them; use an "inherited" indicator in place of the
-   product cell in x). Otherwise they are treated as drawn by the loans draw that first books their loan: its cell,
-   draw month, bootstrap stratum and money window (loans launch: Feb-Apr). The loans balance check covers everyone in
-   the draw, inherited included, and its limit uses that count; re-draws move only the newly assigned. A drawn customer's product
-   that reaches 61-180 later is checked only for legal. Inherited loan customers count in the loans book, the loans
-   launch group (money) and CUPED. Cards are read on bucket, write-off and legal only (card plans are not exits). Check both directions (card first, loan first).
-3. **Write-offs.** A write-off counts as not resolved in the first monthly read that shows it, whatever its date,
-   including dates on or before the draw. Do not exclude cards written off before the draw: the spine cannot see them
-   then. Written-off, legal and closed accounts leave the book for good (settled = a closure with a DCORE plan
-   authorised on or before it, as the code has it). A restructure counts as resolved in the month it happens; afterwards the account is read like any other (in the book whenever it is at
-   61-180 at a month start). An account with no month-end snapshot is left out of that month, as now.
-4. **Balance check.** Remove team change (the persona-team stand-in) from the re-draw set and from the reports. The
+2. **Balance check.** Remove team change (the persona-team stand-in) from the re-draw set and from the reports. The
    re-draw set is: the persona's five parts, request flag, dispute flag, resolved last month, amount paid in the month
    ending on the draw date, open promise, DCORE collector group at the draw. Limit max(0.1, 2.6 SE) per draw, code-word list fixed in
    advance, as now; skip items with no spread in a draw (e.g. open promise for loans, if always zero).
-5. **Monthly persona in the persona group.** The group is fixed at the draw for the whole pilot. Each month the
+3. **Monthly persona in the persona group.** The group is fixed at the draw for the whole pilot. Each month the
    allocation file gives persona-group customers the strategy of their latest persona; control customers get
    today's allocation. Customers who left 61-180 and came back keep their group (never redrawn). Past 180 both
    groups get today's allocation until the 180+ pilot starts (decided); keep it a parameter
    (`persona_180_plus: persona | today`, set to `today`) so the 180+ kickoff is a switch.
-6. **Main measure = monthly rate of each group's book** (replaces the once-per-customer T+1 read and the "cards
-   launch group read on February" rule). For month m and group g: book = drawn customers at 61-180 at the start of
-   m (any draw up to the previous month end): their accounts in the product at 61-180 then, principal-weighted at
-   the start of m; resolved = same or better bucket, or (loans) closed paid, settled or restructured at the end of m;
-   worse bucket (incl. past 180), write-off (item 3) and legal = not resolved; precedence written off, legal,
-   restructured, settled, closed paid, bucket (as the code has it). Cards: bucket, write-off and legal only. A plan
-   agreed after the draw does not remove a customer. Decision months: cards Feb + Mar (January shown, part month),
-   loans Feb + Mar + Apr. Breakdowns by persona / band / product **at the draw** are the fair splits; by current
-   persona / band label them information only.
-7. **CUPED and 95 % range on customers.** Per customer whose product was booked by a draw up to the last one feeding
-   the decision months (cards 28 Feb, loans 31 Mar), whichever draw set their group, inherited customers included: N = resolved principal and D = book
-   principal summed over the decision months (0 if never in a book). Group rate = sum N / sum D. CUPED on the ratio
-   via linearisation: L = (N - R * D) / mean(D), R = pooled ratio; regress L on draw-time history x (resolved last
-   month, 0 for new arrivals; paid in the month ending on the draw date; principal tier; UC1 reading on file; draw month and cell) on
-   both groups together; uplift = difference of adjusted L means (equals the rate difference to first order). Never
-   use a later-month bucket, persona or book membership as x. Range: bootstrap 1,000 times resampling whole customers
-   within draw x cell x group (cells with fewer than 5 control customers merged into draw x band x group),
-   refitting CUPED each time. Also show the result without late second-product entries (a drawn customer's other
-   product reaching 61-180 after their first draw). Do the A/A and bootstrap in pandas / numpy on the
-   per-customer frame collected from Spark (kept in `out_dir`, never in git).
-8. **Control worked as today.** Monthly: contact attempts and contacts per control account-month (DCORE), against
+4. **Control worked as today.** Monthly: contact attempts and contacts per control account-month (DCORE), against
    the control group's own level in the three months before launch (Oct-Dec for cards, Nov-Jan for loans), when
    both groups were handled alike. Take out changes that hit everyone using accounts outside the pilot worked by the
    same collectors in the same months (find which exist from DCORE allocation: e.g. 31-60, 180+, excluded customers;
@@ -73,31 +40,19 @@ The first allocation file is built on 4 January from the 31 December snapshot, s
    the 2.5th and 97.5th percentiles of these net changes (the normal band) and their spread. In the pilot, flag a
    month whose net change is below the band (uplift = maximum) or above it (minimum). If no outside accounts exist,
    do the same on the own-level change only and say so. Put the band per product in the summary for the spec.
-9. **Strategy followed.** Monthly, per group: share of accounts handled as their instructions say (team / placement
+5. **Strategy followed.** Monthly, per group: share of accounts handled as their instructions say (team / placement
    in DCORE against the allocation file). If the catalog has no DCORE placement per account, leave a `TODO(sonnet)`
    and say what data is missing.
-10. **Money guard.** Launch group only: money paid on the customer's accounts in the product in the 3 months after
-    the draw (cards: January counts in full), cash paid, waived amounts neither added nor deducted, the cap applies
-    to the customer's 3-month total per product (not per month): AED 9,000 (cards) and AED 37,000 (loans). Say if the
-    code differs.
-11. **Readout.** Monthly rows per product (persona, control, difference; January part month shown for cards) and
-    the decision row on the decision months with its 95 % range, plus the money row. Decision rule per product: the
-    95 % range of the CUPED resolution uplift lies above zero and the 95 % range of the CUPED money difference does
-    not lie wholly below zero. Report the plain difference beside the CUPED one; bands (61-90, 91-180) and, for
-    cards, yield levels as estimates with a range.
+6. **Money guard.** Launch group only: money paid on the customer's accounts in the product in the 3 months after
+   the draw (cards: January counts in full), cash paid, waived amounts neither added nor deducted, the cap applies
+   to the customer's 3-month total per product (not per month): AED 9,000 (cards) and AED 37,000 (loans). Say if the
+   code differs.
 
 ## Checks in the same PROD run (aggregates only)
 
 - **K1. Running-plan rule.** Per product and month end Jul-Oct: customers excluded under the old rule (status L) and
   the new rule (item 1), their overlap, counts by plan type, and the resolution rate of each excluded group. The
   pilot-population rate (section 4 of the spec: cards 11.9 %, loans 19.5 %) under the new rule.
-- **K2. Monthly measure, A/A and detection.** Simulate the pilot on history: launch draw at 31 Jul, monthly draws at
-  31 Aug and 30 Sep (new eligible customers only, groups fixed per customer), book rate for September and October
-  pooled (the two "full months", like Feb + Mar for cards). 200 A/A splits with the balance check: average uplift,
-  share of runs whose range excludes zero, range width vs the real spread (customer bootstrap as in item 7). Smallest
-  detectable uplift (80 % power, 5 % significance), CUPED and plain, overall, 61-90 / 91-180 at the draw and, for
-  cards, yield levels; today's pooled rate. Also the same with customer-months treated as independent, to show the
-  clustering effect. Loans: same, three months if history allows, else two and say so.
 - **K3. Card and loan overlap, checked carefully (it decides how many loan customers the loans draw assigns).** An
   earlier run reported 36 % of loan customers with a card at 61-180 in the same month (Oct: 1,294 of 3,130 took their
   group from the card draw). That looks high; treat it as unverified. Always compare **the same month end**. For each
@@ -114,7 +69,7 @@ The first allocation file is built on 4 January from the 31 December snapshot, s
   - what the pilot code actually does today: how many loan customers it marks as inherited per draw, and whether that
     equals (c) above; if not, why.
   Effect on the loans pilot: per loans draw, customers the loans draw assigns itself, the control share per loans
-  cell after inheritance, and the K2 loans detectable uplift with and without inherited customers.
+  cell after inheritance, and the loans pilot size with and without inherited customers (part B recomputes detection).
 
 ## Hard rules
 
@@ -131,16 +86,18 @@ The first allocation file is built on 4 January from the 31 December snapshot, s
 ## Also
 
 - Replace `pilot_design/pilot_methodology_grr.md` with the attached text, unchanged (the detection and A/A rows are
-  updated after K2, not by you), and rebuild its html / pdf with
-  the existing tooling (the section 4 table is raw HTML with colour classes `ok` / `risk` / `no`; keep it).
-- Update `pilot_design/analysis_plan.md` and `docs/context/TASKS.md` (Q3, Q6) to match.
+  updated later, not by you), and rebuild its html / pdf with the existing tooling (the section 4 table is raw HTML
+  with colour classes `ok` / `risk` / `no`; keep it).
+- Update `pilot_design/analysis_plan.md` and `docs/context/TASKS.md` (Q3, Q6) for the items above.
 
 ## Deliverables
 
 1. Phase 1 (UAT): the code changes, the list of files changed, and the exact PROD command per model_id.
-2. Phase 2 (UAT, after I commit `results_<model_id>.*`): `tmp_validation/pilot_final/summary.md`, at most 40 lines:
-   K1, K2 and K3 results with key numbers (K3 as a small table per month end with the counts and the join check), first-try balance pass rates per product and draw type (launch, monthly), the new section 4 detection rows and A5 A/A rows ready to paste, any figure that
-   differs from the attached spec (old -> new, section), and anything in the code that still differs from the spec.
+2. Phase 2 (UAT, after I commit `results_<model_id>.*`): `tmp_validation/pilot_final/summary_part_a.md`, at most 35
+   lines: K1 with key numbers; K3 as a small table per month end with the counts and the join check, and a verdict on
+   the 36 % (right / wrong, and why); the effort band per product and measure, with how many pretend launch dates it
+   rests on; any figure that differs from the attached spec (old -> new, section); anything in the part-B areas that
+   differs from the spec.
 
 ---
 
