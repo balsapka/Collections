@@ -38,9 +38,9 @@ The first allocation file is built on 4 January from the 31 December snapshot, s
    advance, as now; skip items with no spread in a draw (e.g. open promise for loans, if always zero).
 5. **Monthly persona in the persona group.** The group is fixed at the draw for the whole pilot. Each month the
    allocation file gives persona-group customers the strategy of their latest persona; control customers get
-   today's allocation. Customers who left 61-180 and came back keep their group (never redrawn). Past 180 the
-   persona group's handling is not decided yet: make it a parameter (`persona_180_plus: persona | today`), default
-   `today`, and flag it in the summary.
+   today's allocation. Customers who left 61-180 and came back keep their group (never redrawn). Past 180 both
+   groups get today's allocation until the 180+ pilot starts (decided); keep it a parameter
+   (`persona_180_plus: persona | today`, set to `today`) so the 180+ kickoff is a switch.
 6. **Main measure = monthly rate of each group's book** (replaces the once-per-customer T+1 read and the "cards
    launch group read on February" rule). For month m and group g: book = drawn customers at 61-180 at the start of
    m (any draw up to the previous month end): their accounts in the product at 61-180 then, principal-weighted at
@@ -178,7 +178,7 @@ Once drawn, a customer keeps their group whatever happens to them.
 - **Persona group:** each month, the strategy of the customer's latest persona, for accounts at 61-180 in products
   whose pilot has started. **Control group:** today's allocation. Below 61 both groups get today's handling.
   Collectors follow the instructions for each customer's group.
-- Past 180, the persona group's handling (180+ persona strategy or today's) is to be agreed before launch.
+- Past 180, both groups get today's handling until the 180+ pilot starts.
 - Request and dispute customers follow their yield persona; their flags are recorded at the draw. Special handling
   added later applies to the persona group only, from a recorded date.
 

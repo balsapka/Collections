@@ -36,7 +36,7 @@ Once drawn, a customer keeps their group whatever happens to them.
 - **Persona group:** each month, the strategy of the customer's latest persona, for accounts at 61-180 in products
   whose pilot has started. **Control group:** today's allocation. Below 61 both groups get today's handling.
   Collectors follow the instructions for each customer's group.
-- Past 180, the persona group's handling (180+ persona strategy or today's) is to be agreed before launch.
+- Past 180, both groups get today's handling until the 180+ pilot starts.
 - Request and dispute customers follow their yield persona; their flags are recorded at the draw. Special handling
   added later applies to the persona group only, from a recorded date.
 
