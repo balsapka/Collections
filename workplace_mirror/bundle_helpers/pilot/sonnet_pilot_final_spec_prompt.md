@@ -1,57 +1,19 @@
-# Pilot code updates, part C (Sonnet): three small fixes, then analyse the final PROD run
+# Pilot: final spec into the repo (Sonnet)
 
-Repo `retail.collections.risk_profiling`, branch `feature/persona_finalisation`. The pilot code was updated by part A
-(Sonnet) and part B (Opus). Read `tmp_validation/pilot_final/summary_part_a.md` and, if present,
-`tmp_validation/pilot_final/part_b_notes.md`. The spec attached at the end is the master. Keep it simple: change only
-what is listed in phase 1, nothing in part B's logic.
+Repo `retail.collections.risk_profiling`, branch `feature/persona_finalisation`. The pilot spec is final; the text is
+attached below and is the master. It carries the figures from `tmp_validation/pilot_final/summary.md`.
 
-## Phase 1 (before the PROD run)
+1. Replace `pilot_design/pilot_methodology_grr.md` with the attached text, unchanged, and rebuild its html / pdf with
+   the existing tooling (keep the raw HTML tables and the colour classes `ok` / `risk` / `no`).
+2. Two small code changes the spec now states:
+   - Loans 95 % range: widen the bootstrap range around its centre by 1 / 0.92 (A/A width ratio), so false alarms are
+     about 5 %. A named constant, loans only; cards unchanged.
+   - Balance check: when none of the 200 draws passes, the best one is used (as now); write that to the draw report
+     with its largest gap.
+3. Update `pilot_design/analysis_plan.md` and `docs/context/TASKS.md` (Q3, Q6) to match, and mark the pilot design done.
 
-1. **Running plan.** Exclude a customer only for a settlement plan (as now: settlement tables, A3's cancelled /
-   instalment logic, any account, any type) whose status is **L or S**. Status B plans resolve like customers with no
-   plan (Oct cards 11-25 %), so they are read as broken and do not exclude.
-2. **Effort band.** Build the band only from pretend launch dates from **Oct 2024 (cc) and Nov 2024 (rl)** onwards.
-   Attempts flag; contacts are information only.
-3. **Spec.** Replace `pilot_design/pilot_methodology_grr.md` with the attached text, unchanged, and rebuild its
-   html / pdf (keep the raw HTML table with classes `ok` / `risk` / `no`). Money guard: the code already sums the
-   accounts at 61-180 at the draw, which the spec now says; no change.
-
-Check with `py_compile`, black, ruff and part B's pure-Python tests. Give me the files changed and the PROD command
-per model_id (cc_60_180 first, rl_60_180 second).
-
-## Phase 2 (after I commit `results_<model_id>.*`)
-
-If the run shows a code error, describe it (file, line, effect) and stop. Otherwise check:
-
-- Every output the spec needs is there: monthly book rates per group, the decision row with CUPED and plain
-  differences and 95 % range, the money row, bands and (cards) yield levels.
-- K2: A/A average uplift near zero, share of runs whose range excludes zero near 5 %, range width vs real spread near
-  1; smallest detectable uplift overall and per band, CUPED and plain; the clustering comparison. Flag anything off.
-- First-try balance pass rates per product and draw type (launch, monthly), loans with inherited customers.
-- Inherited loan customers per loans draw agree with part A's K3 (about 32 %).
-- Totals tie: drawn = control + persona; control share near 20 % per draw (loans: about, after inheritance); no
-  customer in two groups.
-- Exclusions under the L / S rule: share of customers excluded per product and month end, and counts by reason.
-
-## Hard rules
-
-- **No Spark test runs in UAT** (they always time out). Check with `py_compile`, black, ruff and pure-Python tests of
-  the stats layer only. The PROD run is the Spark test; expect to fix errors from it.
-- Data only through `catalog.load(...)`; no `spark.read`, no paths. `model_id = catalog.load("params:model_id")`,
-  never hardcoded, and in every output filename. I switch `model_id` in `globals_dev.yml`; cc_60_180 runs first,
-  rl_60_180 second (loans needs the cards register).
-- Committed results are aggregates only. Hashed keys and the register go to the same `out_dir` outside the repo as
-  before, never into git.
-- No changes to Kedro pipelines, catalog or registry; only the pilot folders, `tmp_validation/`, the analysis plan,
-  TASKS and the methodology document.
-
-## Deliverable
-
-`tmp_validation/pilot_final/summary.md`, at most 40 lines: verdict per check with key numbers; ready to paste: the
-section 1 exclusion shares, today's rate (sections 3 and 4), the section 4 rows (Customers at launch, Today, Smallest
-detectable change, Relative to today, for the rows the spec shows) and the A5 A/A rows; any other figure that differs
-from the spec (old -> new, section); anything in the code that still differs from the spec. Update
-`pilot_design/analysis_plan.md` and `docs/context/TASKS.md` to match.
+No Spark test runs in UAT: `py_compile`, black, ruff and the existing pure-Python tests only. No pipeline, catalog or
+registry changes. Results stay aggregates only. Reply with the files changed.
 
 ---
 
@@ -68,7 +30,7 @@ from the spec (old -> new, section); anything in the code that still differs fro
 <tr><td class="k">Design</td><td>Each customer is drawn once, when first eligible: 80 % get the persona strategy, 20 % form the control group on today's allocation by DPD bucket. The group never changes; the persona group's strategy follows the latest persona each month.</td></tr>
 <tr><td class="k">Main measure</td><td>Monthly resolution rate, principal-weighted, of each group's accounts at 61-180, pooled over the decision months: cards February-March, loans February-April</td></tr>
 <tr><td class="k">Guards</td><td>Money collected must not show a clear fall. Collector effort on control customers is checked each month</td></tr>
-<tr><td class="k">Detectable</td><td>Cards +1.6 pts on 11.9 %, loans +6 pts on 19.5 % (one-month read; figures for the monthly measure pending)</td></tr>
+<tr><td class="k">Detectable</td><td>Cards +1.8 pts on 11.2 %, loans +5.3 pts on 19.4 %</td></tr>
 <tr><td class="k">Timing</td><td>Cards start in January, decision in April. Loans start in February, decision in May</td></tr>
 </table>
 
@@ -79,7 +41,9 @@ Every customer with a persona at 61-180 days past due at the month end, except:
 - deceased customers;
 - loans in legal;
 - customers on a running settlement or restructure plan: a DCORE settlement plan on any of their accounts, not
-  cancelled or broken and with an instalment still due (shares being rechecked).
+  cancelled or broken and with an instalment still due.
+
+Together these leave out 5-9 % of card customers (mostly plans) and 6-7 % of loan customers (mostly legal).
 
 These rules are checked once, when a customer first reaches 61-180. A customer left out then is drawn at the first
 later month end when they are at 61-180 and no rule applies. A loan in legal is left out on its own; the customer's
@@ -111,8 +75,7 @@ counts as resolved.
 
 **Money guard.** Money paid per customer of the launch group in the 3 months after the draw (for cards January counts
 in full). Each customer's 3-month total is capped at AED 9,000 for cards and AED 37,000 for loans so a few very large
-payments cannot decide it. Only
-the launch group has 3 months of payments by the decision.
+payments cannot decide it. Only the launch group has 3 months of payments by the decision.
 
 **Decision rule.** The strategy passes if the 95 % range of the resolution uplift is wholly above zero and the 95 %
 range of the money difference is not wholly negative. The 95 % range is the span the true difference very likely lies
@@ -131,7 +94,7 @@ time from control customers or, by moving accounts to other teams, free time for
 
 After rollout no control group shares collectors' time, so the real gain can differ somewhat.
 
-Today's rate on this definition is 11.9 % for cards and 19.5 % for loans. Counting everyone at 61-180 and reading
+Today's rate on this definition is 11.2 % for cards and 19.4 % for loans. Counting everyone at 61-180 and reading
 the bucket only gives 13.3 % and 20.7 %; the gap is mainly running plans for cards (they resolve often) and write-offs
 and legal for loans. Customers who agree a plan after the draw stay in, so both pilot groups will run a little higher.
 
@@ -139,25 +102,25 @@ and legal for loans. Customers who agree a plan after the draw stay in, so both 
 
 <table class="detect">
 <tr><th>Level</th><th class="n">Customers at launch</th><th class="n">Today</th><th class="n">Smallest detectable change</th><th class="n">Relative to today</th></tr>
-<tr class="grp"><td>Cards, resolution</td><td class="n">17,856</td><td class="n">11.9 %</td><td class="n">+1.6 pts</td><td class="n ok">13 %</td></tr>
-<tr><td>&nbsp;&nbsp;61-90 days</td><td class="n">5,364</td><td class="n">19.8 %</td><td class="n">+2.3 pts</td><td class="n ok">12 %</td></tr>
-<tr><td>&nbsp;&nbsp;91-180 days</td><td class="n">12,492</td><td class="n">8.6 %</td><td class="n">+1.9 pts</td><td class="n risk">22 %</td></tr>
-<tr><td>&nbsp;&nbsp;High Yield</td><td class="n">2,544</td><td class="n">34.8 %</td><td class="n">+6.2 pts</td><td class="n ok">18 %</td></tr>
-<tr><td>&nbsp;&nbsp;Medium Yield</td><td class="n">4,291</td><td class="n">18.5 %</td><td class="n">+4.1 pts</td><td class="n risk">22 %</td></tr>
-<tr><td>&nbsp;&nbsp;Low Yield</td><td class="n">6,712</td><td class="n">4.5 %</td><td class="n">+1.8 pts</td><td class="n risk">40 %</td></tr>
-<tr><td>&nbsp;&nbsp;Zero Yield</td><td class="n">4,308</td><td class="n">4.5 %</td><td class="n">+1.8 pts</td><td class="n risk">40 %</td></tr>
-<tr><td>Cards, money per customer</td><td class="n">17,856</td><td class="n">AED 436</td><td class="n">-AED 67</td><td class="n ok">15 %</td></tr>
-<tr class="grp"><td>Loans, resolution</td><td class="n">3,214</td><td class="n">19.5 %</td><td class="n">+6.0 pts</td><td class="n risk">31 %</td></tr>
-<tr><td>&nbsp;&nbsp;61-90 days</td><td class="n">1,114</td><td class="n">29.8 %</td><td class="n">+8.7 pts</td><td class="n risk">29 %</td></tr>
-<tr><td>&nbsp;&nbsp;91-180 days</td><td class="n">2,100</td><td class="n">14.1 %</td><td class="n">+7.5 pts</td><td class="n no">53 %</td></tr>
-<tr><td>Loans, money per customer</td><td class="n">3,214</td><td class="n">AED 3,263</td><td class="n">-AED 770</td><td class="n risk">24 %</td></tr>
+<tr class="grp"><td>Cards, resolution</td><td class="n">16,975</td><td class="n">11.2 %</td><td class="n">+1.8 pts</td><td class="n ok">16 %</td></tr>
+<tr><td>&nbsp;&nbsp;61-90 days</td><td class="n">5,639</td><td class="n">11.6 %</td><td class="n">+2.3 pts</td><td class="n risk">20 %</td></tr>
+<tr><td>&nbsp;&nbsp;91-180 days</td><td class="n">11,336</td><td class="n">10.6 %</td><td class="n">+3.3 pts</td><td class="n risk">31 %</td></tr>
+<tr><td>&nbsp;&nbsp;High Yield</td><td class="n">2,319</td><td class="n">26.7 %</td><td class="n">+7.9 pts</td><td class="n risk">30 %</td></tr>
+<tr><td>&nbsp;&nbsp;Medium Yield</td><td class="n">4,253</td><td class="n">16.4 %</td><td class="n">+4.8 pts</td><td class="n risk">29 %</td></tr>
+<tr><td>&nbsp;&nbsp;Low Yield</td><td class="n">6,172</td><td class="n">6.8 %</td><td class="n">+2.5 pts</td><td class="n risk">36 %</td></tr>
+<tr><td>&nbsp;&nbsp;Zero Yield</td><td class="n">4,231</td><td class="n">4.9 %</td><td class="n">+2.1 pts</td><td class="n no">42 %</td></tr>
+<tr><td>Cards, money per customer</td><td class="n">16,975</td><td class="n">AED 389</td><td class="n">-AED 73</td><td class="n ok">19 %</td></tr>
+<tr class="grp"><td>Loans, resolution</td><td class="n">3,403</td><td class="n">19.4 %</td><td class="n">+5.3 pts</td><td class="n risk">27 %</td></tr>
+<tr><td>&nbsp;&nbsp;61-90 days</td><td class="n">1,239</td><td class="n">22.7 %</td><td class="n">+7.7 pts</td><td class="n risk">34 %</td></tr>
+<tr><td>&nbsp;&nbsp;91-180 days</td><td class="n">2,164</td><td class="n">15.2 %</td><td class="n">+6.6 pts</td><td class="n no">43 %</td></tr>
+<tr><td>Loans, money per customer</td><td class="n">3,403</td><td class="n">AED 3,325</td><td class="n">-AED 731</td><td class="n risk">22 %</td></tr>
 </table>
 
 <p class="key"><span class="ok">under 20 %: realistic</span><span class="risk">20-40 %: needs a large effect</span><span class="no">over 40 %: unlikely to show</span></p>
 
 Detectable means an 80 % chance of seeing a real change of that size, with a 5 % chance of a false alarm. Resolution
-rows: three draws, each customer read one month after the draw. Money: launch group, 3 months. New customers arrive at 61-90, so the 91-180 figures
-rest mostly on the launch group.
+rows: the monthly measure run on August-October 2026; money: launch group, 3 months. New customers arrive at 61-90,
+so the 91-180 figures rest mostly on the launch group.
 
 **Proposed:** decide on the overall resolution rate per product; for loans expect a direction more than a firm result.
 Show the bands and card yield levels as estimates with a range.
@@ -181,11 +144,11 @@ Cards readout (illustrative values):
 
 | | Persona strategy | Control (today's allocation) | Difference | CUPED difference | 95 % range |
 |:--|--:|--:|--:|--:|:--|
-| January (part month) | 12.7 % | 12.4 % | +0.3 pts | +0.2 pts | |
-| February | 14.2 % | 12.6 % | +1.6 pts | +1.5 pts | |
-| March | 14.6 % | 12.4 % | +2.2 pts | +2.1 pts | |
-| **February + March (decision)** | **14.4 %** | **12.5 %** | **+1.9 pts** | **+1.8 pts** | **+0.6 to +3.0** |
-| Money per customer, launch group | AED 446 | AED 436 | +AED 10 | +AED 8 | -37 to +55 |
+| January (part month) | 11.6 % | 11.3 % | +0.3 pts | +0.2 pts | |
+| February | 12.9 % | 11.1 % | +1.8 pts | +1.7 pts | |
+| March | 13.3 % | 11.3 % | +2.0 pts | +1.9 pts | |
+| **February + March (decision)** | **13.1 %** | **11.2 %** | **+1.9 pts** | **+1.8 pts** | **+0.5 to +3.1** |
+| Money per customer, launch group | AED 399 | AED 389 | +AED 10 | +AED 8 | -43 to +59 |
 
 ## Appendix A. Method
 
@@ -222,13 +185,14 @@ standardised difference). The usual limit is 0.1. Small draws show larger gaps b
 
 | Draw | Limit | Passes at first try |
 |:--|--:|--:|
-| Cards, launch | 0.10 | about 100 % |
-| Cards, monthly | 0.10 | 77-83 % |
-| Loans, launch | 0.11-0.12 | about 85 % |
-| Loans, monthly | 0.20-0.23 | about 85 % |
+| Cards, launch | 0.10 | 100 % |
+| Cards, monthly | 0.10-0.11 | 80-83 % |
+| Loans, launch | 0.11-0.12 | 84 % |
+| Loans, monthly | 0.23 | 82-84 % |
 
-A failed draw is repeated with the next code word from a list fixed before launch, so nobody can pick a split. In the
-October test draw the largest gap was 0.042 for cards and 0.091 for loans.
+A failed draw is repeated with the next code word from a list fixed before launch, so nobody can pick a split. If
+none of 200 passes, the best is used and reported; this happened only in 0.5-2 % of test draws, where customers
+already grouped through their other product break the limit.
 
 ### A3. Outcome coding
 
@@ -296,10 +260,10 @@ run 200 times per product on July-October 2026 history, with both groups on toda
 
 | | Average uplift | Runs whose range excludes zero (should be about 5 %) | Our range width vs the true luck spread (should be about 1) |
 |:--|--:|--:|--:|
-| Cards | -0.03 pts | 2.5 % | 1.06 |
-| Loans | +0.25 pts | 4.5 % | 1.08 |
+| Cards | 0.00 pts | 5.0 % | 1.03 |
+| Loans | +0.06 pts | 9.0 % | 0.92 |
 
-The run for the monthly measure replaces these rows.
+The loans range is slightly narrow, so it is widened by 1.09 (1 / 0.92) to bring false alarms back to about 5 %.
 
 ### A6. Limits
 
@@ -307,4 +271,5 @@ The run for the monthly measure replaces these rows.
   strategy, so results are also shown without these late entries.
 - **91-180 at launch.** These switch strategy midway, not from 61, so the pilot may understate the effect there.
 - **Running plans.** DCORE plan codes are not yet decoded. Plans with status B resolve like customers with no plan
-  (11-25 %), so they are read as broken and stay in; every plan type counts.
+  (11-25 %), so they are read as broken and stay in; every plan type counts. The backtest shares rise each month
+  partly because cancellations are known only as of today; the live draw is exact.
