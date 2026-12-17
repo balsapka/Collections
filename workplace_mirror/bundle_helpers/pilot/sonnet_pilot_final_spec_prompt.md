@@ -6,8 +6,8 @@ attached below and is the master. It carries the figures from `tmp_validation/pi
 1. Replace `pilot_design/pilot_methodology_grr.md` with the attached text, unchanged, and rebuild its html / pdf with
    the existing tooling (keep the raw HTML tables and the colour classes `ok` / `risk` / `no`).
 2. Two small code changes the spec now states:
-   - Loans 95 % range: widen the bootstrap range around its centre by 1 / 0.92 (A/A width ratio), so false alarms are
-     about 5 %. A named constant, loans only; cards unchanged.
+   - Loans resolution 95 % range: widen the bootstrap range around its centre by 1 / 0.92 (A/A width ratio), so false
+     alarms are about 5 %. A named constant; loans resolution only (money ranges and cards unchanged).
    - Balance check: when none of the 200 draws passes, the best one is used (as now); write that to the draw report
      with its largest gap.
 3. Update `pilot_design/analysis_plan.md` and `docs/context/TASKS.md` (Q3, Q6) to match, and mark the pilot design done.
@@ -118,12 +118,14 @@ and legal for loans. Customers who agree a plan after the draw stay in, so both 
 
 <p class="key"><span class="ok">under 20 %: realistic</span><span class="risk">20-40 %: needs a large effect</span><span class="no">over 40 %: unlikely to show</span></p>
 
-Detectable means an 80 % chance of seeing a real change of that size, with a 5 % chance of a false alarm. Resolution
-rows: the monthly measure run on August-October 2026; money: launch group, 3 months. New customers arrive at 61-90,
+Detectable means an 80 % chance of seeing a real change of that size, with a 5 % chance of a false alarm. The decision
+is one test per product; the band and yield rows show each split on its own, for planning, not as further tests.
+Resolution rows: the monthly measure run on August-October 2026; money: launch group, 3 months. New customers arrive at 61-90,
 so the 91-180 figures rest mostly on the launch group.
 
 **Proposed:** decide on the overall resolution rate per product; for loans expect a direction more than a firm result.
-Show the bands and card yield levels as estimates with a range.
+Show as estimates with a range, not tests: bands, card yield levels, one vs both products, and rich vs sparse
+information on file, all as at the draw.
 
 ## 5. Timeline
 
@@ -177,6 +179,7 @@ Chance can still put more of one kind of customer in one group, so each draw is 
 | Request and dispute flags | May get their own handling later |
 | Resolved and amount paid in the month before the draw, open promise | The strongest predictors of resolution |
 | DCORE collector group at the draw | Who works the account today |
+| Information on file: transcripts, remarks (90 days), accounts, persona parts missing | May change how well the strategy works |
 
 For each item, the gap between the two group averages is divided by how much customers usually differ on it (the
 standardised difference). The usual limit is 0.1. Small draws show larger gaps by luck (a monthly loans draw of about
@@ -263,7 +266,8 @@ run 200 times per product on July-October 2026 history, with both groups on toda
 | Cards | 0.00 pts | 5.0 % | 1.03 |
 | Loans | +0.06 pts | 9.0 % | 0.92 |
 
-The loans range is slightly narrow, so it is widened by 1.09 (1 / 0.92) to bring false alarms back to about 5 %.
+The loans resolution range came out 8 % too narrow (9 % false alarms), so it is stretched around its centre by 1.09:
++1.0 to +5.0 becomes +0.8 to +5.2. Money ranges and cards are unchanged.
 
 ### A6. Limits
 
@@ -271,5 +275,4 @@ The loans range is slightly narrow, so it is widened by 1.09 (1 / 0.92) to bring
   strategy, so results are also shown without these late entries.
 - **91-180 at launch.** These switch strategy midway, not from 61, so the pilot may understate the effect there.
 - **Running plans.** DCORE plan codes are not yet decoded. Plans with status B resolve like customers with no plan
-  (11-25 %), so they are read as broken and stay in; every plan type counts. The backtest shares rise each month
-  partly because cancellations are known only as of today; the live draw is exact.
+  (11-25 %), so they are read as broken and stay in; every plan type counts.

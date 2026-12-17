@@ -207,7 +207,7 @@ Chance can still put more of one kind of customer in one group, so each draw is 
 | Request and dispute flags | May get their own handling later |
 | Resolved and amount paid in the month before the draw, open promise | The strongest predictors of resolution |
 | DCORE collector group at the draw | Who works the account today |
-| Information on file: transcripts and agent remarks (last 90 days), number of accounts, persona parts missing | How well the strategy works may depend on it |
+| Information on file: transcripts, remarks (90 days), accounts, persona parts missing | May change how well the strategy works |
 
 For each item, the gap between the two group averages is divided by how much customers usually differ on it (the
 standardised difference). The usual limit is 0.1. Small draws show larger gaps by luck (a monthly loans draw of about
@@ -294,7 +294,8 @@ run 200 times per product on July-October 2026 history, with both groups on toda
 | Cards | 0.00 pts | 5.0 % | 1.03 |
 | Loans | +0.06 pts | 9.0 % | 0.92 |
 
-The loans range is slightly narrow, so it is widened by 1.09 (1 / 0.92) to bring false alarms back to about 5 %.
+The loans resolution range came out 8 % too narrow (9 % false alarms), so it is stretched around its centre by 1.09:
++1.0 to +5.0 becomes +0.8 to +5.2. Money ranges and cards are unchanged.
 
 ### A6. Limits
 
@@ -302,5 +303,4 @@ The loans range is slightly narrow, so it is widened by 1.09 (1 / 0.92) to bring
   strategy, so results are also shown without these late entries.
 - **91-180 at launch.** These switch strategy midway, not from 61, so the pilot may understate the effect there.
 - **Running plans.** DCORE plan codes are not yet decoded. Plans with status B resolve like customers with no plan
-  (11-25 %), so they are read as broken and stay in; every plan type counts. The backtest shares rise each month
-  partly because cancellations are known only as of today; the live draw is exact.
+  (11-25 %), so they are read as broken and stay in; every plan type counts.
