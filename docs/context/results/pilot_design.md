@@ -30,7 +30,7 @@ Once drawn, a customer keeps their group whatever happens to them.
 ## 2. How customers are split
 
 - At launch every eligible customer is drawn. Each later month, customers eligible for the first time are drawn,
-  mostly new arrivals at 61-90, so each group keeps receiving fresh customers as the real book does.
+  mostly new arrivals at 61-90.
 - The draw is random within each combination of product, yield persona and 30-day DPD band, and holds back one in
   five customers in each. It is used only if the two groups match (Appendix A2); otherwise it is repeated.
 - **Persona group:** each month, the strategy of the customer's latest persona, for accounts at 61-180 in products
@@ -45,11 +45,7 @@ Once drawn, a customer keeps their group whatever happens to them.
 **Resolution rate.** Each month, for each group, take the group's accounts at 61-180 at the start of the month (its
 *book*). The rate is the share of their principal in accounts that did not roll to a worse bucket by the month end,
 or (loans) were closed by payment, settled or restructured. Staying in the same bucket, which takes a payment,
-counts as resolved. Each account counts by its principal.
-
-The draw splits customers at random, but each month's book holds whoever that group's own allocation left at 61-180.
-The two monthly rates therefore compare the two ways of allocating, which is the question, not two identical sets of
-accounts.
+counts as resolved.
 
 **Decision months.** Cards February and March; January is shown but not used, because the file goes live only around
 10-12 January. Loans February to April. The decision months are combined into one rate per group.
