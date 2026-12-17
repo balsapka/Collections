@@ -65,9 +65,14 @@ The first allocation file is built on 4 January from the 31 December snapshot, s
    the control group's own level in the three months before launch (Oct-Dec for cards, Nov-Jan for loans), when
    both groups were handled alike. Take out changes that hit everyone using accounts outside the pilot worked by the
    same collectors in the same months (find which exist from DCORE allocation: e.g. 31-60, 180+, excluded customers;
-   say which and how many). Flag control effort more than 10 % below that general change (uplift = upper bound) or
-   more than 10 % above (lower bound). If no such outside accounts exist, report the own-level comparison only and
-   say so.
+   say which and how many). Net change = control's change vs its own baseline minus the outside accounts' change
+   over the same months. **No fixed threshold: derive the normal swing from history (placebo in time).** At each
+   month end in 2026 that has 3 months before and 3 after in the data (as many as history allows, say how many),
+   pick a random 20 % of the eligible 61-180 accounts within the draw cells as pretend control (50 picks per date),
+   and compute the same net change for months 1, 2 and 3 after. Per product and measure (attempts, contacts), report
+   the 2.5th and 97.5th percentiles of these net changes (the normal band) and their spread. In the pilot, flag a
+   month whose net change is below the band (uplift = maximum) or above it (minimum). If no outside accounts exist,
+   do the same on the own-level change only and say so. Put the band per product in the summary for the spec.
 9. **Strategy followed.** Monthly, per group: share of accounts handled as their instructions say (team / placement
    in DCORE against the allocation file). If the catalog has no DCORE placement per account, leave a `TODO(sonnet)`
    and say what data is missing.
@@ -208,8 +213,11 @@ time from control customers or, by moving accounts to other teams, free time for
 
 - *Control worked as today:* contact attempts and contacts per control account against its own level in the three
   months before launch, when both groups were handled alike. Changes that hit everyone (staffing, Ramadan, dialler)
-  are removed by subtracting the change seen on non-pilot accounts the same collectors work. If control effort
-  falls more than 10 % beyond that, the uplift is reported as a maximum; if it rises more than 10 %, as a minimum.
+  are removed by subtracting the change seen on non-pilot accounts the same collectors work. The normal swing of
+  this net change comes from 2026 history: the same calculation is repeated from earlier pretend launch dates on
+  randomly chosen accounts. A change outside the middle 95 % of those repeats counts as a real shift. If control
+  effort falls by that much, the uplift is reported as a maximum (part may come from lost effort); if it rises, as
+  a minimum.
 - *Strategy followed:* per group, the share of accounts handled as their instructions say. The result stands either
   way; a low share explains a small uplift.
 

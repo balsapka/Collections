@@ -65,8 +65,11 @@ time from control customers or, by moving accounts to other teams, free time for
 
 - *Control worked as today:* contact attempts and contacts per control account against its own level in the three
   months before launch, when both groups were handled alike. Changes that hit everyone (staffing, Ramadan, dialler)
-  are removed by subtracting the change seen on non-pilot accounts the same collectors work. If control effort
-  falls more than 10 % beyond that, the uplift is reported as a maximum; if it rises more than 10 %, as a minimum.
+  are removed by subtracting the change seen on non-pilot accounts the same collectors work. The normal swing of
+  this net change comes from 2026 history: the same calculation is repeated from earlier pretend launch dates on
+  randomly chosen accounts. A change outside the middle 95 % of those repeats counts as a real shift. If control
+  effort falls by that much, the uplift is reported as a maximum (part may come from lost effort); if it rises, as
+  a minimum.
 - *Strategy followed:* per group, the share of accounts handled as their instructions say. The result stands either
   way; a low share explains a small uplift.
 
