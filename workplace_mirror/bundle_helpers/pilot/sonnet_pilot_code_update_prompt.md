@@ -72,8 +72,9 @@ The first allocation file is built on 4 January from the 31 December snapshot, s
    in DCORE against the allocation file). If the catalog has no DCORE placement per account, leave a `TODO(sonnet)`
    and say what data is missing.
 10. **Money guard.** Launch group only: money paid on the customer's accounts in the product in the 3 months after
-    the draw (cards: January counts in full), cash paid, waived amounts neither added nor deducted, capped at
-    AED 9,000 (cards) and AED 37,000 (loans). Say if the code differs.
+    the draw (cards: January counts in full), cash paid, waived amounts neither added nor deducted, the cap applies
+    to the customer's 3-month total per product (not per month): AED 9,000 (cards) and AED 37,000 (loans). Say if the
+    code differs.
 11. **Readout.** Monthly rows per product (persona, control, difference; January part month shown for cards) and
     the decision row on the decision months with its 95 % range, plus the money row. Decision rule per product: the
     95 % range of the CUPED resolution uplift lies above zero and the 95 % range of the CUPED money difference does
@@ -193,7 +194,8 @@ counts as resolved.
 10-12 January. Loans February to April. The decision months are combined into one rate per group.
 
 **Money guard.** Money paid per customer of the launch group in the 3 months after the draw (for cards January counts
-in full), capped at AED 9,000 for cards and AED 37,000 for loans so a few very large payments cannot decide it. Only
+in full). Each customer's 3-month total is capped at AED 9,000 for cards and AED 37,000 for loans so a few very large
+payments cannot decide it. Only
 the launch group has 3 months of payments by the decision.
 
 **Decision rule.** The strategy passes if the 95 % range of the resolution uplift is wholly above zero and the 95 %

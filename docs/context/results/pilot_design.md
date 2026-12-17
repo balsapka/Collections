@@ -51,7 +51,8 @@ counts as resolved.
 10-12 January. Loans February to April. The decision months are combined into one rate per group.
 
 **Money guard.** Money paid per customer of the launch group in the 3 months after the draw (for cards January counts
-in full), capped at AED 9,000 for cards and AED 37,000 for loans so a few very large payments cannot decide it. Only
+in full). Each customer's 3-month total is capped at AED 9,000 for cards and AED 37,000 for loans so a few very large
+payments cannot decide it. Only
 the launch group has 3 months of payments by the decision.
 
 **Decision rule.** The strategy passes if the 95 % range of the resolution uplift is wholly above zero and the 95 %
