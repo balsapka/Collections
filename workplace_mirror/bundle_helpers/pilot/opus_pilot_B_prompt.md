@@ -5,12 +5,8 @@ the signed-off text is attached at the end and is the master (if `pilot_design/p
 replace it with the attached text and rebuild its html / pdf). A Sonnet session (part A) has already brought these in
 line and run them in PROD: running-plan exclusion, balance-check item set, monthly persona feed with the past-180
 switch, control-effort check with its normal band, strategy-followed share, money guard; it also checked the card
-and loan overlap (K3). Its summary is below. This session does the parts where an error would change the result.
+and loan overlap (K3). Read its summary first: `tmp_validation/pilot_final/summary_part_a.md`. This session does the parts where an error would change the result.
 Please get them exactly right in one pass: I cannot iterate on this session.
-
-## Part A summary
-
-<paste `tmp_validation/pilot_final/summary_part_a.md` here>
 
 ## Changes (decided, do not reopen)
 
