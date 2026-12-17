@@ -19,8 +19,8 @@ Every customer with a persona at 61-180 days past due at the month end, except:
 
 - deceased customers;
 - loans in legal;
-- customers on a running settlement or restructure plan: a DCORE settlement plan (promises to pay do not count) on
-  any of their accounts, not cancelled and with an instalment still due (shares being rechecked).
+- customers on a running settlement or restructure plan: a DCORE settlement plan on any of their accounts, not
+  cancelled or broken and with an instalment still due (shares being rechecked).
 
 These rules are checked once, when a customer first reaches 61-180. A customer left out then is drawn at the first
 later month end when they are at 61-180 and no rule applies. A loan in legal is left out on its own; the customer's
@@ -195,7 +195,7 @@ month.
 - Results split by persona, band or product **as they were at the draw** are fair comparisons. Splits by a later
   month's persona or band are for information only, because the strategy itself changes who ends up where.
 
-**Money** is the cash paid on the customer's accounts in the product; waived amounts are neither added nor deducted.
+**Money** is the cash paid on the customer's accounts that were at 61-180 at the draw; waived amounts are neither added nor deducted.
 The caps bind on about 1 % of card and 1.3 % of eligible loan customers (July-August).
 
 ### A4. CUPED: removing predictable noise
@@ -247,5 +247,5 @@ The run for the monthly measure replaces these rows.
 - **Second product.** A drawn customer's other product can reach 61-180 later partly because of the first product's
   strategy, so results are also shown without these late entries.
 - **91-180 at launch.** These switch strategy midway, not from 61, so the pilot may understate the effect there.
-- **Running plans.** DCORE plan codes are not yet decoded, so "not cancelled" follows payment credibility's reading
-  and every settlement plan type counts; section 4 rates may shift slightly.
+- **Running plans.** DCORE plan codes are not yet decoded. Plans with status B resolve like customers with no plan
+  (11-25 %), so they are read as broken and stay in; every plan type counts.
