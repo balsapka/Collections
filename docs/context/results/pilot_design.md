@@ -97,12 +97,14 @@ and legal for loans. Customers who agree a plan after the draw stay in, so both 
 
 <p class="key"><span class="ok">under 20 %: realistic</span><span class="risk">20-40 %: needs a large effect</span><span class="no">over 40 %: unlikely to show</span></p>
 
-Detectable means an 80 % chance of seeing a real change of that size, with a 5 % chance of a false alarm. Resolution
-rows: the monthly measure run on August-October 2026; money: launch group, 3 months. New customers arrive at 61-90,
+Detectable means an 80 % chance of seeing a real change of that size, with a 5 % chance of a false alarm. The decision
+is one test per product; the band and yield rows show each split on its own, for planning, not as further tests.
+Resolution rows: the monthly measure run on August-October 2026; money: launch group, 3 months. New customers arrive at 61-90,
 so the 91-180 figures rest mostly on the launch group.
 
 **Proposed:** decide on the overall resolution rate per product; for loans expect a direction more than a firm result.
-Show the bands and card yield levels as estimates with a range.
+Show as estimates with a range, not tests: bands, card yield levels, one vs both products, and rich vs sparse
+information on file, all as at the draw.
 
 ## 5. Timeline
 
@@ -156,6 +158,7 @@ Chance can still put more of one kind of customer in one group, so each draw is 
 | Request and dispute flags | May get their own handling later |
 | Resolved and amount paid in the month before the draw, open promise | The strongest predictors of resolution |
 | DCORE collector group at the draw | Who works the account today |
+| Information on file: transcripts and agent remarks (last 90 days), number of accounts, persona parts missing | How well the strategy works may depend on it |
 
 For each item, the gap between the two group averages is divided by how much customers usually differ on it (the
 standardised difference). The usual limit is 0.1. Small draws show larger gaps by luck (a monthly loans draw of about
