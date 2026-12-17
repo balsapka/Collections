@@ -6,9 +6,9 @@
 
 <table class="sum">
 <tr><td class="k">Question</td><td>Does allocating by persona resolve more delinquent balance than today's allocation by days-past-due bucket, without a clear fall in money collected?</td></tr>
-<tr><td class="k">Design</td><td>Each customer is drawn once, when first eligible: 80 % get the persona strategy, 20 % are held back on today's allocation by DPD bucket. The group never changes; the persona group's strategy follows the latest persona each month.</td></tr>
+<tr><td class="k">Design</td><td>Each customer is drawn once, when first eligible: 80 % get the persona strategy, 20 % form the control group on today's allocation by DPD bucket. The group never changes; the persona group's strategy follows the latest persona each month.</td></tr>
 <tr><td class="k">Main measure</td><td>Monthly resolution rate, principal-weighted, of each group's accounts at 61-180, pooled over the decision months: cards February-March, loans February-April</td></tr>
-<tr><td class="k">Guards</td><td>Money collected must not show a clear fall. Collector effort on held-back customers is checked each month</td></tr>
+<tr><td class="k">Guards</td><td>Money collected must not show a clear fall. Collector effort on control customers is checked each month</td></tr>
 <tr><td class="k">Detectable</td><td>Cards +1.6 pts on 11.9 %, loans +6 pts on 19.5 % (one-month read; figures for the monthly measure pending)</td></tr>
 <tr><td class="k">Timing</td><td>Cards start in January, decision in April. Loans start in February, decision in May</td></tr>
 </table>
@@ -31,10 +31,10 @@ Once drawn, a customer keeps their group whatever happens to them.
 
 - At launch every eligible customer is drawn. Each later month, customers eligible for the first time are drawn,
   mostly new arrivals at 61-90.
-- The draw is random within each combination of product, yield persona and 30-day DPD band, and holds back one in
-  five customers in each. It is used only if the two groups match (Appendix A2); otherwise it is repeated.
+- The draw is random within each combination of product, yield persona and 30-day DPD band, and puts one in
+  five customers in each into control. It is used only if the two groups match (Appendix A2); otherwise it is repeated.
 - **Persona group:** each month, the strategy of the customer's latest persona, for accounts at 61-180 in products
-  whose pilot has started. **Held-back group:** today's allocation. Below 61 both groups get today's handling.
+  whose pilot has started. **Control group:** today's allocation. Below 61 both groups get today's handling.
   Collectors follow the instructions for each customer's group.
 - Past 180, the persona group's handling (180+ persona strategy or today's) is to be agreed before launch.
 - Request and dispute customers follow their yield persona; their flags are recorded at the draw. Special handling
@@ -60,16 +60,16 @@ in, given chance (Appendix A5). Both use the difference after removing predictab
 plain difference is shown beside it.
 
 **Checks on how the pilot runs.** Collectors work both groups within a fixed day, so the persona strategy can take
-time from held-back customers or, by moving accounts to other teams, free time for them. Each month:
+time from control customers or, by moving accounts to other teams, free time for them. Each month:
 
-- *Held back worked as today:* contact attempts and contacts per held-back account against its own level in the three
+- *Control worked as today:* contact attempts and contacts per control account against its own level in the three
   months before launch, when both groups were handled alike. Changes that hit everyone (staffing, Ramadan, dialler)
-  are removed by subtracting the change seen on non-pilot accounts the same collectors work. If held-back effort
+  are removed by subtracting the change seen on non-pilot accounts the same collectors work. If control effort
   falls more than 10 % beyond that, the uplift is reported as a maximum; if it rises more than 10 %, as a minimum.
 - *Strategy followed:* per group, the share of accounts handled as their instructions say. The result stands either
   way; a low share explains a small uplift.
 
-After rollout no held-back group shares collectors' time, so the real gain can differ somewhat.
+After rollout no control group shares collectors' time, so the real gain can differ somewhat.
 
 Today's rate on this definition is 11.9 % for cards and 19.5 % for loans. Counting everyone at 61-180 and reading
 the bucket only gives 13.3 % and 20.7 %; the gap is mainly running plans for cards (they resolve often) and write-offs
@@ -115,11 +115,11 @@ Show the bands and card yield levels as estimates with a range.
 
 ## 6. Running the pilot
 
-Each month we also confirm that the new draw held back one in five and matches, and that no customer changed group.
+Each month we also confirm that the new draw put one in five into control and matches, and that no customer changed group.
 
 Cards readout (illustrative values):
 
-| | Persona strategy | Held back (today's allocation) | Difference | CUPED difference | 95 % range |
+| | Persona strategy | Control (today's allocation) | Difference | CUPED difference | 95 % range |
 |:--|--:|--:|--:|--:|:--|
 | January (part month) | 12.7 % | 12.4 % | +0.3 pts | +0.2 pts | |
 | February | 14.2 % | 12.6 % | +1.6 pts | +1.5 pts | |
@@ -136,12 +136,12 @@ Cards readout (illustrative values):
   loans High Yield 151-180, has 22 customers.
 - **Order.** Within each cell, customers are put in a random order built from their CIF and a code word (SHA-256
   hash), so the split can be rebuilt and audited and nobody can steer it. From a start set by the code word, every
-  fifth customer is held back.
+  fifth customer goes to control.
 - **Register.** For every customer drawn: CIF, group, draw month, code word, cell, request and dispute flags, plan
   status. It never changes after the draw.
 - **One group per customer.** A customer's first draw fixes their group for all products. Cards are drawn first, so a
-  loan customer already drawn through a card keeps that group, and a loans cell holds back about, not exactly, one in
-  five. They count in the loans draw that takes in their loan, but their loan's history for CUPED is taken at their
+  loan customer already drawn through a card keeps that group, and a loans cell has about, not exactly, one in
+  five in control. They count in the loans draw that takes in their loan, but their loan's history for CUPED is taken at their
   first draw, before any strategy reached them. The same applies to a card that reaches 61-180 after a loan draw.
 
 ### A2. Balance check
@@ -225,7 +225,7 @@ On the earlier one-month card backtest it gained about as much as doubling the c
 
 To see how much the uplift varies by luck, the whole calculation, CUPED included, is redone 1,000 times. Each time
 the same number of customers is re-picked at random from the drawn ones, so some appear twice and some not at all
-(the bootstrap), within each draw, cell and group (cells with fewer than 5 held-back customers combined by band). The
+(the bootstrap), within each draw, cell and group (cells with fewer than 5 control customers combined by band). The
 middle 95 % of the 1,000 uplifts is the range.
 
 A copy always takes all of a customer's months together. Their months are linked (one who did not pay in February
