@@ -3,7 +3,7 @@
 Repo `retail.collections.risk_profiling`, branch `feature/persona_finalisation`. The persona pilot design is final;
 the signed-off text is attached at the end of this message and is the master. The pilot code (`assign.py`,
 `read_pilot.py`, `run_pilot_design.py`, the snippet in `tmp_validation/pilot_sync/`) still differs from it in the
-points below. Bring the code in line, then add two checks to one PROD run. You write the code in UAT; I run it in
+points below. Bring the code in line, then add three checks to one PROD run. You write the code in UAT; I run it in
 PROD and commit the results; you then analyse them.
 
 The first allocation file is built on 4 January from the 31 December snapshot, so `assign.py` must be ready for that.
@@ -92,6 +92,23 @@ The first allocation file is built on 4 January from the 31 December snapshot, s
   detectable uplift (80 % power, 5 % significance), CUPED and plain, overall, 61-90 / 91-180 at the draw and, for
   cards, yield levels; today's pooled rate. Also the same with customer-months treated as independent, to show the
   clustering effect. Loans: same, three months if history allows, else two and say so.
+- **K3. Card and loan overlap, checked carefully (it decides how many loan customers the loans draw assigns).** An
+  earlier run reported 36 % of loan customers with a card at 61-180 in the same month (Oct: 1,294 of 3,130 took their
+  group from the card draw). That looks high; treat it as unverified. Always compare **the same month end**. For each
+  month end Jul-Oct, on distinct CIFs:
+  - loans pilot population (eligible, after exclusions); of them, CIFs with (a) any open card account, (b) a card
+    account at 61-180 at the same month end, (c) a card account in the cards pilot population at the same month end;
+    and the reverse: cards pilot population with a loan at 61-180 / in the loans pilot population at the same month end;
+  - the same counts under each join you could reasonably use (raw CIF, trimmed / zero-padded / cast CIF) and the
+    number of CIFs that match only under one of them;
+  - date alignment: the card source's own date per row and how you map it to the month end. Card tables (`cc_spine`,
+    `prm_contract`, `dcore_observation_spine`) carry mid-month billing dates in PROD: never join them on the date;
+    take the latest record on or before the month end (or `last_day` first) and say which;
+  - duplicates: rows per CIF before and after `distinct` on both sides; any CIF linked to more than one customer key;
+  - what the pilot code actually does today: how many loan customers it marks as inherited per draw, and whether that
+    equals (c) above; if not, why.
+  Effect on the loans pilot: per loans draw, customers the loans draw assigns itself, the held-back share per loans
+  cell after inheritance, and the K2 loans detectable uplift with and without inherited customers.
 
 ## Hard rules
 
@@ -116,7 +133,7 @@ The first allocation file is built on 4 January from the 31 December snapshot, s
 
 1. Phase 1 (UAT): the code changes, the list of files changed, and the exact PROD command per model_id.
 2. Phase 2 (UAT, after I commit `results_<model_id>.*`): `tmp_validation/pilot_final/summary.md`, at most 40 lines:
-   K1 and K2 results with key numbers, first-try balance pass rates per product and draw type (launch, monthly), the share of loan customers whose group came from a card draw (per loans draw), the new section 4 detection rows and A5 A/A rows ready to paste, any figure that
+   K1, K2 and K3 results with key numbers (K3 as a small table per month end with the counts and the join check), first-try balance pass rates per product and draw type (launch, monthly), the new section 4 detection rows and A5 A/A rows ready to paste, any figure that
    differs from the attached spec (old -> new, section), and anything in the code that still differs from the spec.
 
 ---
