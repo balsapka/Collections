@@ -115,8 +115,8 @@ Every customer with a persona at 61-180 days past due at the month end, except:
 
 - deceased customers;
 - loans in legal;
-- customers on a running settlement or restructure plan: a DCORE plan of any type, on any of their accounts, not
-  cancelled and with an instalment still due (1-4 % of card customers and rising, under 1 % of loan customers).
+- customers on a running settlement or restructure plan: a DCORE settlement plan (promises to pay do not count) on
+  any of their accounts, not cancelled and with an instalment still due (shares being rechecked).
 
 These rules are checked once, when a customer first reaches 61-180. A customer left out then is drawn at the first
 later month end when they are at 61-180 and no rule applies. A loan in legal is left out on its own; the customer's
@@ -159,10 +159,10 @@ plain difference is shown beside it.
 **Checks on how the pilot runs.** Collectors work both groups within a fixed day, so the persona strategy can take
 time from control customers or, by moving accounts to other teams, free time for them. Each month:
 
-- *Control worked as today:* contact attempts and contacts per control account against its own level in the three
-  months before launch, when both groups were handled alike. Changes that hit everyone (staffing, Ramadan, dialler)
-  are removed by subtracting the change seen on non-pilot accounts the same collectors work. If control effort falls
-  beyond its normal swing in 2026, the uplift is reported as a maximum; if it rises beyond it, as a minimum.
+- *Control worked as today:* contact attempts and contacts per control account, against its own level in the three
+  months before launch, compared with the path random sets of 61-180 accounts followed after earlier month ends
+  (this includes normal ageing and seasonal swings). If control effort falls outside that normal range, the uplift
+  is reported as a maximum; if it rises outside it, as a minimum.
 - *Strategy followed:* per group, the share of accounts handled as their instructions say. The result stands either
   way; a low share explains a small uplift.
 
@@ -344,4 +344,4 @@ The run for the monthly measure replaces these rows.
   strategy, so results are also shown without these late entries.
 - **91-180 at launch.** These switch strategy midway, not from 61, so the pilot may understate the effect there.
 - **Running plans.** DCORE plan codes are not yet decoded, so "not cancelled" follows payment credibility's reading
-  and every type counts; section 4 rates may shift slightly.
+  and every settlement plan type counts; section 4 rates may shift slightly.
