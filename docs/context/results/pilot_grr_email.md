@@ -2,18 +2,15 @@ Subject: Persona pilot: how we will test it
 
 Hi all,
 
-Here is a short overview of how we will test the persona strategy. The full design is attached for reference.
-
-What we test
-Whether allocating delinquent customers by persona resolves more balance than today's allocation by DPD bucket,
-without collecting less money. Cards and retail loans, 61-180 days past due.
+A short overview of how we will test the persona strategy; the full design is attached for reference.
 
 How it works
 - Each eligible customer is assigned at random, once: 80 % get the persona strategy, 20 % stay on today's
   allocation as a control group. Customers never switch groups during the pilot.
 - The draw is done separately within each yield persona (High, Medium, Low, Zero) and 30-day DPD band (61-90,
-  91-120, 121-150, 151-180). Every persona and band therefore has the same 80 / 20 split, so the two groups start
-  with the same mix of customers.
+  91-120, 121-150, 151-180), so every persona and band has the same 80 / 20 split.
+- Before each draw goes live we check that the two groups are balanced (persona, recent payments, promises,
+  collector team and similar); if not, the draw is redone.
 - In the persona group, each customer's strategy follows their latest persona every month. The control group is
   handled exactly as today.
 - New customers reaching 61 DPD each month are assigned the same way.
@@ -33,14 +30,15 @@ What it can show
   firm result.
 
 Timeline
-- Cards: live around 10-12 January; decision in April, on February and March.
-- Loans: live early February; decision in May, on February to April.
-- We share a short monthly update on both groups.
+- Cards go live around 10-12 January. We share a short monthly update on both groups.
 
 What we need from you
-- Collectors follow each customer's group instructions, and the control group is worked exactly as today.
-- Please let us know before any change to the strategy, staffing or special handling during the pilot, so we can
-  account for it.
+- How long should the pilot run? Your estimate of how long the new strategies need to show a real effect sets the
+  decision point (our current plan reads cards on February and March).
+- Any extra or special handling of customer groups, for example request or dispute customers, or customers already
+  on a settlement plan, so we can adjust the design before launch.
+- Collectors follow each customer's group instructions, and the control group is worked exactly as today. Please
+  let us know before any change to the strategy, staffing or special handling during the pilot.
 
 Happy to walk through any of it.
 
