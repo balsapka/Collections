@@ -29,7 +29,7 @@ What it can show
 - Loans: about 5.3 points on today's 19.4 %. The loan book is smaller, so loans will show a direction more than a
   firm result.
 - Today's rates are lower than in the backtest figures shared earlier because they leave out the customers listed
-  above (mainly those on a running settlement plan, who resolve often).
+  above: mainly cards on a running settlement plan, who resolve often, and loans in legal.
 
 Timeline
 - Cards go live around 10-12 January. We share a short monthly update on both groups.
