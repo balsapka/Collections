@@ -106,14 +106,13 @@ in full). Each customer's 3-month total is capped at AED 9,000 for cards and AED
 payments cannot decide it. Only the launch group has 3 months of payments by the decision.
 
 **Decision rule.** The strategy passes if the 95 % range of the resolution uplift is wholly above zero and the 95 %
-range of the money difference is not wholly negative. The 95 % range is the span the true difference very likely lies
-in, given chance (Appendix A5). Both use the difference after removing predictable noise (CUPED, Appendix A4); the
+range of the money difference is not wholly negative. The 95 % range shows how far chance alone could move the result (Appendix A5). Both use the difference after removing predictable noise (CUPED, Appendix A4); the
 plain difference is shown beside it.
 
 **Checks on how the pilot runs.** Collectors work both groups within a fixed day, so the persona strategy can take
 time from control customers or, by moving accounts to other teams, free time for them. Each month:
 
-- *Control worked as today:* contact attempts and contacts per control account, against its own level in the three
+- *Control worked as today:* contact attempts per control account (contacts shown for information), against its own level in the three
   months before launch, compared with the path random sets of 61-180 accounts followed after earlier month ends
   (this includes normal ageing and seasonal swings). If control effort falls outside that normal range, the uplift
   is reported as a maximum; if it rises outside it, as a minimum.
